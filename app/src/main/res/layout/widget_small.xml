@@ -10,7 +10,7 @@
         android:layout_height="match_parent"
         android:layout_margin="6dp"
         android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
+        android:scaleType="center"
         android:src="@drawable/pattern_stars"
         android:visibility="gone" />
     <LinearLayout
