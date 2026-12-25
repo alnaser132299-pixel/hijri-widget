@@ -20,9 +20,10 @@ object Occasions {
         else -> "${num(n)} يوم"
     }
 
+    /** Close to the day it depends on the moon sighting, so it is said as expected. */
     private fun after(n: Int, num: (Int) -> String) = when (n) {
-        1 -> "غداً"
-        2 -> "بعد يومين"
+        1 -> "متوقّع غداً"
+        2 -> "متوقّع بعد يومين"
         else -> "بعد ${days(n, num)}"
     }
 

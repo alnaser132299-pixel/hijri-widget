@@ -10,14 +10,14 @@ class OccasionsTest {
 
     @Test fun countsToRamadan() {
         // Sha'ban has 29 days in the stand-in calendar.
-        assertEquals("رمضان غداً", Occasions.line(HDate(1448, 8, 29), uq))
-        assertEquals("رمضان بعد يومين", Occasions.line(HDate(1448, 8, 28), uq))
+        assertEquals("رمضان متوقّع غداً", Occasions.line(HDate(1448, 8, 29), uq))
+        assertEquals("رمضان متوقّع بعد يومين", Occasions.line(HDate(1448, 8, 28), uq))
         assertEquals("رمضان بعد 9 أيام", Occasions.line(HDate(1448, 8, 21), uq))
     }
 
     @Test fun knownThirtyDaysCount() {
         val k = mapOf(HDate(1448, 8, 1).monthKey to 30)
-        assertEquals("رمضان بعد يومين", Occasions.line(HDate(1448, 8, 29), uq, k))
+        assertEquals("رمضان متوقّع بعد يومين", Occasions.line(HDate(1448, 8, 29), uq, k))
     }
 
     @Test fun onTheDay() {

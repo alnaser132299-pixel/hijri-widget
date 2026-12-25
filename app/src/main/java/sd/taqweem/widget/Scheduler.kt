@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -47,17 +48,22 @@ object Scheduler {
         am.setAndAllowWhileIdle(AlarmManager.RTC, at, midnightIntent(c))
     }
 
+    /** Whether Android lets this app wake the phone at an exact minute; the prayer countdown is shown only then. */
+    fun exactAllowed(c: Context): Boolean {
+        val am = c.getSystemService(AlarmManager::class.java) ?: return false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
+    }
+
     /**
      * Redraws the widget when the next prayer starts, so the countdown moves on to the following one.
-     * Two alarms: one within a minute while the phone is awake, one that may come later in deep sleep.
+     * An exact alarm where Android allows it; otherwise an inexact one, and the widget shows no countdown.
      */
     fun prayerAlarm(c: Context, at: Long?) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
-        val awake = tickIntent(c, 8)
-        val asleep = tickIntent(c, 9)
-        if (at == null || at <= System.currentTimeMillis()) { am.cancel(awake); am.cancel(asleep); return }
-        am.setWindow(AlarmManager.RTC, at + 2_000, 60_000, awake)
-        am.setAndAllowWhileIdle(AlarmManager.RTC, at + 2_000, asleep)
+        val pi = tickIntent(c, 8)
+        if (at == null || at <= System.currentTimeMillis()) { am.cancel(pi); return }
+        if (exactAllowed(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi)
     }
 
     private fun tickIntent(c: Context, code: Int): PendingIntent = PendingIntent.getBroadcast(

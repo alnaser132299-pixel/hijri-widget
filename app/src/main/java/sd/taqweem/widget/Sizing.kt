@@ -9,8 +9,7 @@ object Sizing {
     /** The height one optional line (next prayer or occasion) adds. */
     const val ROW = 24f
 
-    /** The wide size shows one optional line at most; the large size shows each one that is on. */
-    fun wideRows(prayer: Boolean, occasion: Boolean) = if (prayer || occasion) 1 else 0
+    /** The large size shows each optional line that is on, on a line of its own (the wide size reuses a line). */
     fun largeRows(prayer: Boolean, occasion: Boolean) = (if (prayer) 1 else 0) + (if (occasion) 1 else 0)
 
     fun wideMinHeight(rows: Int) = WIDE_MIN_HEIGHT + ROW * rows

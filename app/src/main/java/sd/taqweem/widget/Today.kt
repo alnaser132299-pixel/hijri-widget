@@ -49,12 +49,13 @@ data class Today(
             }
             val t0 = times(today) ?: return null to null
             val t1 = times(today.plusDays(1)) ?: return null to null
-            val midnight = today.atStartOfDay(zone).toInstant().toEpochMilli()
-            val n = PrayerTimes.next(t0, t1, (now - midnight) / 60_000.0)
+            // Wall-clock minutes, so a day with a daylight-saving change still lines up.
+            val local = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalTime()
+            val n = PrayerTimes.next(t0, t1, local.toSecondOfDay() / 60.0)
             val day = if (n.tomorrow) today.plusDays(1) else today
             val (hh, mm) = PrayerTimes.clock(n.atMinute, android.text.format.DateFormat.is24HourFormat(c))
-            // The time it starts, rounded up to the minute as shown.
-            val at = day.atStartOfDay(zone).toInstant().toEpochMilli() + kotlin.math.ceil(n.atMinute - 1e-9).toLong() * 60_000
+            val start = n.atMinute.toLong().coerceIn(0, 24 * 60 - 1)
+            val at = day.atTime(java.time.LocalTime.of((start / 60).toInt(), (start % 60).toInt())).atZone(zone).toInstant().toEpochMilli()
             return "${n.prayer.words} ${num(hh, l)}:${num(mm, l).padStart(2, num(0, l)[0])}" to at
         }
 

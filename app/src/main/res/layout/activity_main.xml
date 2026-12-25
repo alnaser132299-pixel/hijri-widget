@@ -256,6 +256,22 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/exact_box"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <TextView
+                        style="@style/Hint"
+                        android:text="@string/exact_hint" />
+                    <Button
+                        android:id="@+id/exact_button"
+                        style="@android:style/Widget.Material.Button.Borderless.Colored"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/exact_button" />
+                </LinearLayout>
                 <TextView
                     android:id="@+id/prayer_now"
                     android:layout_width="match_parent"

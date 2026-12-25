@@ -17,8 +17,8 @@ object Reminders {
         val prefs = Prefs(c)
         if (!prefs.whiteDaysOn || !LockNote.allowed(c)) return
         val h = HijriState.now(c).shown
-        // Not in Dhu al-Hijjah, whose 13th is one of the days of Eid.
-        if (h.day != 12 || h.month == 12 || prefs.whiteNotified == h.monthKey) return
+        // Not in Ramadan, nor in Dhu al-Hijjah, whose 13th is one of the days of Eid.
+        if (h.day != 12 || h.month == 9 || h.month == 12 || prefs.whiteNotified == h.monthKey) return
         if (LocalTime.now().hour !in 17..22) return
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) == null) {

@@ -51,21 +51,23 @@
         <item quantity="other">التاريخ الهجري مصحّح بـ %1$d يوم</item>
     </plurals>
     <string name="notify_denied_white">لم تُمنح صلاحية الإشعارات، فلن يصل تذكير الأيام البيض.</string>
+    <string name="exact_hint">ليظهر العدّاد التنازلي للصلاة، اسمح للتطبيق بضبط المنبّهات في وقتها بالضبط. من غير ذلك يظهر وقت الصلاة فقط.</string>
+    <string name="exact_button">السماح بالمنبّهات الدقيقة</string>
     <string name="prayer_in">بعد</string>
     <string name="prayer_no_place">حدّد المدينة لمواقيت الصلاة</string>
     <string name="prayer_left_desc">الوقت الباقي على الصلاة</string>
     <string name="white_channel">تذكير الأيام البيض</string>
     <string name="white_title">الأيام البيض تبدأ غداً</string>
-    <string name="white_text">الأيام 13 و14 و15 من الشهر الهجري.</string>
+    <string name="white_text">الأيام الثالث عشر والرابع عشر والخامس عشر من الشهر الهجري.</string>
     <string name="extras_title">إضافات اختيارية</string>
     <string name="prayer_switch">مواقيت الصلاة</string>
-    <string name="prayer_hint">الصلاة القادمة والوقت الباقي لها، حسب موقعك أو المدينة المختارة. تُحسب داخل الهاتف من غير إنترنت.</string>
+    <string name="prayer_hint">الصلاة القادمة والوقت الباقي لها في الحجمين العريض والكبير، حسب موقعك أو مدينة الطقس. تُحسب داخل الهاتف من غير إنترنت.</string>
     <string name="prayer_method_label">طريقة الحساب</string>
     <string name="asr_hanafi">العصر على المذهب الحنفي</string>
     <string name="occasions_switch">المناسبات الإسلامية</string>
     <string name="occasions_hint">عدّاد لرمضان والعيدين ويوم عرفة، ويظهر في الحجمين العريض والكبير.</string>
     <string name="white_switch">تذكير بالأيام البيض</string>
-    <string name="white_hint">إشعار مساء اليوم الثاني عشر من كل شهر هجري، ما عدا ذي الحجة.</string>
+    <string name="white_hint">إشعار مساء اليوم الثاني عشر من كل شهر هجري، ما عدا رمضان وذي الحجة.</string>
     <string name="theme_title">مظهر الأداة</string>
     <string name="theme_paper">الافتراضي</string>
     <string name="theme_glass">زجاجي شفاف</string>

@@ -30,7 +30,7 @@ object WidgetRenderer {
         val moonPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 64f, c.resources.displayMetrics).toInt()
         val moon = MoonPainter.litPart(moonPx, t.moon)
         val prefs = Prefs(c)
-        val wideRows = Sizing.wideRows(t.prayerText != null, t.occasion != null)
+        val wideRows = 0 // the wide size puts an optional line where the place name was, so it never grows
         val largeRows = Sizing.largeRows(t.prayerText != null, t.occasion != null)
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             RemoteViews(
@@ -71,24 +71,33 @@ object WidgetRenderer {
 
     private fun extras(c: Context, v: RemoteViews, look: Look, t: Today) {
         val showPrayer = t.prayerText != null
-        val showOccasion = t.occasion != null && (look == Look.LARGE || !showPrayer)
         if (showPrayer) {
-            v.setViewVisibility(R.id.prayer_row, View.VISIBLE)
+            // Wide: the prayer takes the place name's line under the weather. Large: a line of its own.
+            if (look == Look.WIDE) {
+                v.setViewVisibility(R.id.wx_place, View.GONE)
+                v.setViewVisibility(R.id.prayer_text, View.VISIBLE)
+            } else {
+                v.setViewVisibility(R.id.prayer_row, View.VISIBLE)
+            }
             v.setTextViewText(R.id.prayer_text, t.prayerText)
             val at = t.prayerAt
-            if (at != null) {
-                val base = SystemClock.elapsedRealtime() + (at - System.currentTimeMillis())
-                v.setChronometer(R.id.prayer_left, base, null, true)
+            // A live countdown only where an exact alarm moves it on at the adhan; otherwise just the time.
+            if (at != null && Scheduler.exactAllowed(c)) {
+                v.setViewVisibility(R.id.prayer_in, View.VISIBLE)
+                v.setViewVisibility(R.id.prayer_left, View.VISIBLE)
+                v.setChronometer(R.id.prayer_left, SystemClock.elapsedRealtime() + (at - System.currentTimeMillis()), null, true)
                 v.setChronometerCountDown(R.id.prayer_left, true)
-                v.setContentDescription(R.id.prayer_left, c.getString(R.string.prayer_left_desc))
             } else {
                 v.setViewVisibility(R.id.prayer_in, View.GONE)
                 v.setViewVisibility(R.id.prayer_left, View.GONE)
             }
         }
-        if (showOccasion) {
+        val occasion = t.occasion ?: return
+        if (look == Look.LARGE) {
             v.setViewVisibility(R.id.occasion, View.VISIBLE)
-            v.setTextViewText(R.id.occasion, t.occasion)
+            v.setTextViewText(R.id.occasion, occasion)
+        } else if (!showPrayer) {
+            v.setTextViewText(R.id.wx_place, occasion)
         }
     }
 

@@ -42,5 +42,9 @@ class ForecastActivity : Activity() {
             row.findViewById<TextView>(R.id.f_temps).text = "↑${Today.temp(d.high, l)}  ↓${Today.temp(d.low, l)}"
             list.addView(row)
         }
+        if (list.childCount == 0) {
+            list.visibility = android.view.View.GONE
+            findViewById<TextView>(R.id.forecast_empty).visibility = android.view.View.VISIBLE
+        }
     }
 }

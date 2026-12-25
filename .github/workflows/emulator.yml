@@ -76,8 +76,8 @@ jobs:
         with:
           name: widget-pictures
           path: out
-      - name: Keep the pictures on the "pictures" branch (made-up data only)
+      - name: Keep the pictures on the "pictures-check" branch (made-up data only)
         run: |
-          cd out && git init -q && git checkout -q -b pictures
+          cd out && git init -q && git checkout -q -b pictures-check
           git add -A && git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Widget pictures for ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures-check

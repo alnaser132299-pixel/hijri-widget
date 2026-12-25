@@ -42,8 +42,20 @@ class PrayerTimesTest {
         }
     }
 
-    @Test fun midnightSunHasNoFajr() {
-        assertNull(PrayerTimes.compute(2026, 6, 21, 69.65, 18.96, 2.0)) // Tromsø in June
+    @Test fun midnightSunHasNoTimes() {
+        assertNull(PrayerTimes.compute(2026, 6, 21, 69.65, 18.96, 2.0)) // Tromsø in June: the sun never sets
+    }
+
+    @Test fun londonInJuneUsesTheMiddleOfTheNight() {
+        // The sun never gets 19.5° below the horizon in London in June, yet every prayer still has a time.
+        for (m in listOf(PrayerMethod.EGYPT, PrayerMethod.MWL, PrayerMethod.UMM_AL_QURA)) {
+            val t = PrayerTimes.compute(2026, 6, 21, 51.5074, -0.1278, 1.0, m)!!
+            val night = 24 * 60 - (t.maghrib - t.sunrise)
+            assertTrue(m.name, t.sunrise - t.fajr <= night / 2 + 0.01)
+            assertEquals(4 * 60 + 43.0, t.sunrise, 4.0)
+            assertEquals(21 * 60 + 22.0, t.maghrib, 4.0)
+            if (m != PrayerMethod.UMM_AL_QURA) assertTrue(m.name, t.isha - t.maghrib <= night / 2 + 0.01)
+        }
     }
 
     @Test fun nextPrayer() {
@@ -52,6 +64,8 @@ class PrayerTimesTest {
         assertEquals(Prayer.FAJR, PrayerTimes.next(t, tomorrow, 100.0).prayer)
         assertEquals(Prayer.DHUHR, PrayerTimes.next(t, tomorrow, 400.0).prayer)
         assertEquals(Prayer.ASR, PrayerTimes.next(t, tomorrow, 720.0).prayer)
+        // a time of 915.2 is shown as 916, so at minute 915.5 Asr is still the next prayer
+        assertEquals(Prayer.ASR, PrayerTimes.next(t.copy(asr = 915.2), tomorrow, 915.5).prayer)
         val late = PrayerTimes.next(t, tomorrow, 1200.0)
         assertEquals(Prayer.FAJR, late.prayer)
         assertTrue(late.tomorrow)

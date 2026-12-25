@@ -8,6 +8,8 @@
     <!-- Only for the optional lock-screen date. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only for the optional prayer countdown: an exact alarm at the adhan moves it on. The person allows it in settings. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <!-- Only to check that a clock and a calendar app exist before the optional smart taps point at them. -->
     <queries>

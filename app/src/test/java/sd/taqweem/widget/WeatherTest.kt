@@ -74,9 +74,7 @@ class WeatherTest {
         assertEquals(Look.WIDE, Sizing.lookFor(320f, 269f))
         assertEquals(Look.LARGE, Sizing.lookFor(320f, 300f))
         // optional lines need more height before the next size is used
-        assertEquals(Look.SMALL, Sizing.lookFor(320f, 140f, wideRows = 1))
-        assertEquals(Look.WIDE, Sizing.lookFor(320f, 160f, wideRows = 1))
-        assertEquals(Look.WIDE, Sizing.lookFor(320f, 300f, wideRows = 1, largeRows = 2))
-        assertEquals(Look.LARGE, Sizing.lookFor(320f, 320f, wideRows = 1, largeRows = 2))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 300f, largeRows = 2))
+        assertEquals(Look.LARGE, Sizing.lookFor(320f, 320f, largeRows = 2))
     }
 }

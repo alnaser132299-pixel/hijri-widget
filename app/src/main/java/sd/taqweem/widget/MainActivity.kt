@@ -59,7 +59,9 @@ class MainActivity : Activity() {
     private fun setUpExtras() {
         val methods = PrayerMethod.values()
         val spinner = findViewById<Spinner>(R.id.prayer_method)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, methods.map { it.words })
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, methods.map { it.words }).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
         spinner.setSelection(methods.indexOf(prefs.prayerMethod))
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -74,6 +76,11 @@ class MainActivity : Activity() {
             prefs.prayerOn = on
             if (on && prefs.lastPlace == null) Scheduler.refreshNow(this)
             changed()
+        }
+        findViewById<Button>(R.id.exact_button).setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName")))
+            }
         }
         findViewById<Switch>(R.id.asr_hanafi).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.asrHanafi = on; changed() } }
         findViewById<Switch>(R.id.occasions_on).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.occasionsOn = on; changed() } }
@@ -112,6 +119,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         freshPlace()
+        // The person may have just allowed exact alarms in the system settings.
+        WidgetRenderer.updateAll(this)
         show()
     }
 
@@ -161,6 +170,8 @@ class MainActivity : Activity() {
         binding = false
         findViewById<View>(R.id.prayer_box).visibility = if (prefs.prayerOn) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.prayer_now).text = t.prayerText ?: ""
+        findViewById<View>(R.id.exact_box).visibility =
+            if (prefs.prayerOn && !Scheduler.exactAllowed(this)) View.VISIBLE else View.GONE
         findViewById<View>(R.id.city_box).alpha = if (prefs.useLocation) 0.6f else 1f
 
         val wx = prefs.weather

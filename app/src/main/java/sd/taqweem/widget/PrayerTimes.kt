@@ -90,6 +90,8 @@ object PrayerTimes {
         }
         // A first guess at each time, then once more from it, as praytimes.org does.
         var t = doubleArrayOf(5.0, 6.0, 12.0, 13.0, 18.0, 18.0)
+        var noFajr = false
+        var noIsha = false
         repeat(2) {
             val f = t.map { it / 24 }
             t = doubleArrayOf(
@@ -97,9 +99,21 @@ object PrayerTimes {
                 asr(f[3]), angleTime(RISE_SET, f[4], false),
                 if (method.ishaMinutes > 0) Double.NaN else angleTime(method.isha, f[5], false),
             )
-            if (t.take(5).any { it.isNaN() }) return null
-            if (t[5].isNaN() && method.ishaMinutes == 0) return null
+            // No sunrise or sunset at all (polar day or night): nothing sensible to show.
+            if (t[1].isNaN() || t[2].isNaN() || t[3].isNaN() || t[4].isNaN()) return null
+            // Keep the guesses usable for the next round even where an angle is never reached.
+            noFajr = t[0].isNaN()
+            noIsha = t[5].isNaN() && method.ishaMinutes == 0
+            if (noFajr) t[0] = t[1] - 1.5
+            if (noIsha) t[5] = t[4] + 1.5
         }
+        // Far from the equator the sun may not reach the Fajr or Isha angle, or reach it very late:
+        // then Fajr is at most half the night before sunrise and Isha at most half the night after sunset
+        // ("middle of the night", the praytimes.org default).
+        val night = 24 - (t[4] - t[1])
+        val half = night / 2
+        if (noFajr || t[1] - t[0] > half) t[0] = t[1] - half
+        if (method.ishaMinutes == 0 && (noIsha || t[5] - t[4] > half)) t[5] = t[4] + half
         val shift = zoneHours - lon / 15
         fun min(h: Double) = (h + shift) * 60
         val maghrib = min(t[4])
@@ -109,10 +123,13 @@ object PrayerTimes {
 
     data class Next(val prayer: Prayer, val atMinute: Double, val tomorrow: Boolean)
 
-    /** The next prayer after [nowMinute] (minutes after local midnight); after Isha, tomorrow's Fajr. */
+    /** The minute a prayer is shown as starting: its time rounded up. */
+    fun startMinute(m: Double) = kotlin.math.ceil(m - 1e-9)
+
+    /** The next prayer after [nowMinute] (minutes after local midnight) by its shown minute; after Isha, tomorrow's Fajr. */
     fun next(today: DayTimes, tomorrow: DayTimes, nowMinute: Double): Next {
-        for (p in Prayer.values()) if (today.of(p) > nowMinute) return Next(p, today.of(p), false)
-        return Next(Prayer.FAJR, tomorrow.fajr, true)
+        for (p in Prayer.values()) if (startMinute(today.of(p)) > nowMinute) return Next(p, startMinute(today.of(p)), false)
+        return Next(Prayer.FAJR, startMinute(tomorrow.fajr), true)
     }
 
     /** Minutes after midnight as a clock time, rounded up to the minute (a prayer starts at or after it). */

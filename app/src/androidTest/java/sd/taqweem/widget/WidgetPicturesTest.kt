@@ -88,7 +88,7 @@ class WidgetPicturesTest {
         val prefs = Prefs(app)
         val tooTall = mutableListOf<String>()
         val cases = listOf(
-            Triple(Look.WIDE, Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.wideMinHeight(1).toInt(), Theme.PAPER),
+            Triple(Look.WIDE, Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.WIDE_MIN_HEIGHT.toInt(), Theme.PAPER),
             Triple(Look.LARGE, Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.largeMinHeight(2).toInt(), Theme.PAPER),
             Triple(Look.WIDE, 330 to 200, Theme.GLASS),
             Triple(Look.WIDE, 330 to 200, Theme.PATTERN),
@@ -121,7 +121,11 @@ class WidgetPicturesTest {
     }
 
     @Test fun forecastScreenOpens() {
-        Prefs(app).forecast = listOf(DayForecast(java.time.LocalDate.now().toString(), 2, 33, 18), DayForecast(java.time.LocalDate.now().plusDays(1).toString(), 61, 30, 19))
+        Prefs(app).forecast = listOf(
+            DayForecast(java.time.LocalDate.now().minusDays(1).toString(), 0, 34, 18),
+            DayForecast(java.time.LocalDate.now().toString(), 2, 33, 18),
+            DayForecast(java.time.LocalDate.now().plusDays(1).toString(), 61, 30, 19),
+        )
         androidx.test.core.app.ActivityScenario.launch(ForecastActivity::class.java).use { s ->
             s.onActivity { a -> assertTrue(a.findViewById<android.widget.LinearLayout>(R.id.forecast_list).childCount == 2) }
         }
