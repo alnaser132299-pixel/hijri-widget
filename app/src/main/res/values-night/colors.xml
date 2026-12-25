@@ -2,10 +2,10 @@
 <resources>
     <color name="ground">#0E2E2D</color>
     <color name="ink">#F3EFE6</color>
-    <color name="soft">#BFC8C4</color>
+    <color name="soft">#CCD4D0</color>
     <color name="accent">#E9C46A</color>
-    <color name="moon_lit">#F1D58A</color>
-    <color name="moon_shadow">#24504D</color>
+    <color name="moon_lit">#F2EEE2</color>
+    <color name="moon_shadow">#1B4441</color>
     <color name="key">#1E4A47</color>
     <color name="key_ink">#F3EFE6</color>
     <color name="card">#17403E</color>
@@ -14,10 +14,12 @@
     <color name="sun">#E9C46A</color>
     <color name="rain">#8CC4EC</color>
     <color name="pattern">#1FF3EFE6</color>
-    <color name="ground_glass">#A60E2E2D</color>
-    <color name="glass_edge">#33FFFFFF</color>
+    <color name="ground_glass">#C70E2E2D</color>
+    <color name="glass_edge">#4DFFFFFF</color>
     <color name="dyn_ground">#0E2E2D</color>
     <color name="dyn_ink">#F3EFE6</color>
-    <color name="dyn_soft">#BFC8C4</color>
+    <color name="dyn_soft">#CCD4D0</color>
     <color name="dyn_accent">#E9C46A</color>
+    <color name="moon_glow">#40F2EEE2</color>
+    <color name="glass_top">#D9235250</color>
 </resources>

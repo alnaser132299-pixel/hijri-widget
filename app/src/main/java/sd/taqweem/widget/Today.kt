@@ -25,6 +25,8 @@ data class Today(
     val prayerAt: Long? = null,
     /** A line about the coming occasion, or null when occasions are off. */
     val occasion: String? = null,
+    /** A quiet line for the space under the dates: tonight's moon, and sunrise and sunset where the place is known. */
+    val info: String = "",
 ) {
     companion object {
         private const val WEATHER_TOO_OLD = 6 * 60 * 60 * 1000L
@@ -58,6 +60,28 @@ data class Today(
             return "${n.prayer.words} ${num(hh, l)}:${num(mm, l).padStart(2, num(0, l)[0])}" to at
         }
 
+        private fun clockText(c: Context, minutes: Double, l: ULocale): String {
+            val (hh, mm) = PrayerTimes.clock(minutes, android.text.format.DateFormat.is24HourFormat(c))
+            return "\u2066${num(hh, l)}:${num(mm, l).padStart(2, num(0, l)[0])}\u2069"
+        }
+
+        /** "بدر · ٩٨٪ · الشروق ٦:١٤ · الغروب ٥:٢٧", worked out on the phone. */
+        fun info(c: Context, prefs: Prefs, now: Long, moon: MoonPhase, l: ULocale): String {
+            val parts = mutableListOf("${moon.name} ${num((moon.lit * 100).toInt(), l)}٪")
+            val place = prefs.lastPlace
+            if (place != null) {
+                val zone = java.time.ZoneId.systemDefault()
+                val d = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+                val off = zone.rules.getOffset(d.atTime(12, 0).atZone(zone).toInstant()).totalSeconds / 3600.0
+                // Sunrise and sunset don't depend on the prayer method.
+                PrayerTimes.compute(d.year, d.monthValue, d.dayOfMonth, place.lat, place.lon, off, PrayerMethod.EGYPT)?.let {
+                    parts += "${c.getString(R.string.sunrise)} ${clockText(c, it.sunrise, l)}"
+                    parts += "${c.getString(R.string.sunset)} ${clockText(c, it.maghrib, l)}"
+                }
+            }
+            return parts.joinToString("  ·  ")
+        }
+
         fun now(c: Context): Today {
             val prefs = Prefs(c)
             val now = System.currentTimeMillis()
@@ -71,13 +95,14 @@ data class Today(
                 else -> c.getString(R.string.weather_loading)
             }
             val (prayerText, prayerAt) = if (prefs.prayerOn) nextPrayer(c, prefs, now, l) else (null to null)
+            val moon = Moon.phase(now)
             val occasion = if (prefs.occasionsOn) Occasions.line(h.shown, UmmAlQura, prefs.known) { num(it, l) }.ifBlank { null } else null
             return Today(
                 hijri = h.shown,
                 hijriText = "${num(h.shown.day, l)} ${Hijri.monthName(h.shown)}",
                 yearText = "${num(h.shown.year, l)} هـ",
                 gregText = SimpleDateFormat("EEEE d MMMM", l).format(Date(now)),
-                moon = Moon.phase(now),
+                moon = moon,
                 weather = wx,
                 tempText = wx?.let { temp(it.temp, l) } ?: "",
                 place = prefs.weatherPlace,
@@ -87,6 +112,7 @@ data class Today(
                 prayerText = prayerText,
                 prayerAt = prayerAt,
                 occasion = occasion,
+                info = info(c, prefs, now, moon, l),
             )
         }
     }

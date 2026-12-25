@@ -35,6 +35,7 @@ class WidgetPicturesTest {
         prayerText = if (extras) "العصر 3:04" else null,
         prayerAt = if (extras) System.currentTimeMillis() + 83 * 60_000L else null,
         occasion = if (extras) "رمضان بعد 52 يوماً" else null,
+        info = "هلال متزايد 28٪  ·  الشروق \u20666:14\u2069  ·  الغروب \u20665:27\u2069",
     )
 
     private fun themed(night: Boolean): Context {
@@ -101,6 +102,29 @@ class WidgetPicturesTest {
             Triple(Look.SMALL, 170 to 170, Theme.PATTERN),
         )
         try {
+            // Prayers off (moon and sun line), no clock, half see-through: the large size at its smallest.
+            for (night in listOf(false, true)) {
+                prefs.showClock = false
+                prefs.opacity = 50
+                val c = themed(night)
+                val t = sample(true, 0.28, true).copy(occasion = "رمضان بعد 52 يوماً")
+                val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
+                val view = WidgetRenderer.build(app, Look.LARGE, t, moon, prefs).apply(c, FrameLayout(c))
+                val w = (Sizing.WIDE_MIN_WIDTH * d).toInt()
+                val h = (Sizing.largeMinHeight(2) * d).toInt()
+                val content = view.findViewById<View>(R.id.content)
+                content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                if (content.measuredHeight > h) tooTall += "LARGE no clock ${if (night) "dark" else "light"} needs ${content.measuredHeight / d}dp"
+                assertTrue(view.findViewById<View>(R.id.info).visibility == View.VISIBLE)
+                assertTrue(view.findViewById<View>(R.id.clock).visibility == View.GONE)
+                view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, w, h)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                Canvas(bmp).apply { drawColor(0xFF6E8B8A.toInt()) }.also { view.draw(it) }
+                File(out, "extras-large-noclock-half-${if (night) "dark" else "light"}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            prefs.showClock = true
+            prefs.opacity = 100
             for (night in listOf(false, true)) for ((look, size, theme) in cases) {
                 prefs.theme = theme
                 val c = themed(night)
@@ -126,6 +150,8 @@ class WidgetPicturesTest {
             }
         } finally {
             prefs.theme = Theme.PAPER
+            prefs.showClock = true
+            prefs.opacity = 100
         }
         assertTrue("Cut off: " + tooTall.joinToString("; "), tooTall.isEmpty())
     }

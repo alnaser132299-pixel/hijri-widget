@@ -29,4 +29,14 @@ class MoonTest {
         val p = at("1990-01-26T19:20:00Z") // a new moon
         assertTrue(p.lit < 0.03)
     }
+
+    @Test fun phaseNames() {
+        assertEquals("محاق", MoonPhase(0.0, true, 0.0).name)
+        assertEquals("هلال متزايد", MoonPhase(0.1, true, 0.1).name)
+        assertEquals("تربيع أول", MoonPhase(0.5, true, 0.25).name)
+        assertEquals("بدر", MoonPhase(1.0, false, 0.5).name)
+        assertEquals("تربيع أخير", MoonPhase(0.5, false, 0.75).name)
+        assertEquals("هلال متناقص", MoonPhase(0.1, false, 0.9).name)
+        assertEquals("محاق", MoonPhase(0.0, false, 0.99).name)
+    }
 }

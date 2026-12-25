@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -14,13 +15,43 @@
         android:paddingEnd="20dp"
         android:paddingBottom="32dp">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/ink"
-            android:fontFamily="sans-serif-medium"
-            android:textSize="26sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/app_name"
+                android:textColor="@color/ink"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="26sp" />
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp">
+                <ImageButton
+                    android:id="@+id/refresh_top"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/round_ripple"
+                    android:contentDescription="@string/refresh_now"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_refresh"
+                    android:tint="@color/ink" />
+                <ProgressBar
+                    android:id="@+id/refresh_progress"
+                    style="@android:style/Widget.Material.ProgressBar.Small"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/accent"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
 
         <!-- Today -->
         <LinearLayout
@@ -73,14 +104,18 @@
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/moon_glow"
                     android:importantForAccessibility="no"
+                    android:padding="6dp"
                     android:src="@drawable/moon_disc" />
                 <ImageView
                     android:id="@+id/app_moon_lit"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:importantForAccessibility="no"
-                    android:tint="@color/moon_lit" />
+                    android:padding="6dp"
+                    android:tint="@color/moon_lit"
+                    android:tintMode="multiply" />
             </FrameLayout>
         </LinearLayout>
 
@@ -95,8 +130,10 @@
         <!-- Hijri correction -->
         <TextView
             style="@style/Section"
+            android:drawableStart="@drawable/ic_sec_date"
             android:text="@string/adjust_title" />
         <LinearLayout
+            android:id="@+id/adjust_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/card_bg"
@@ -107,14 +144,16 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="horizontal">
-                <Button
+                <ImageButton
                     android:id="@+id/minus"
-                    style="@android:style/Widget.Material.Button.Borderless.Colored"
-                    android:layout_width="64dp"
+                    android:layout_width="48dp"
                     android:layout_height="48dp"
+                    android:background="@drawable/key_bg"
                     android:contentDescription="@string/minus_day"
-                    android:text="−"
-                    android:textSize="22sp" />
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_minus"
+                    android:tint="@color/key_ink_state" />
                 <TextView
                     android:id="@+id/adjust_value"
                     android:layout_width="72dp"
@@ -124,15 +163,25 @@
                     android:textDirection="ltr"
                     android:fontFamily="sans-serif-medium"
                     android:textSize="22sp" />
-                <Button
+                <ImageButton
                     android:id="@+id/plus"
-                    style="@android:style/Widget.Material.Button.Borderless.Colored"
-                    android:layout_width="64dp"
+                    android:layout_width="48dp"
                     android:layout_height="48dp"
+                    android:background="@drawable/key_bg"
                     android:contentDescription="@string/plus_day"
-                    android:text="+"
-                    android:textSize="22sp" />
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_plus"
+                    android:tint="@color/key_ink_state" />
             </LinearLayout>
+            <Button
+                android:id="@+id/adjust_reset"
+                style="@android:style/Widget.Material.Button.Borderless.Colored"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/adjust_reset"
+                android:visibility="gone" />
             <TextView
                 style="@style/Hint"
                 android:text="@string/adjust_hint" />
@@ -141,9 +190,11 @@
         <!-- Weather -->
         <TextView
             style="@style/Section"
+            android:drawableStart="@drawable/ic_sec_weather"
             android:text="@string/weather_title" />
         <LinearLayout
             android:layout_width="match_parent"
+            android:animateLayoutChanges="true"
             android:layout_height="wrap_content"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
@@ -154,6 +205,13 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/ink"
                 android:textSize="15sp" />
+            <TextView
+                android:id="@+id/weather_updated"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/soft"
+                android:textSize="13sp" />
             <Switch
                 android:id="@+id/use_location"
                 android:layout_width="match_parent"
@@ -209,6 +267,7 @@
         <!-- Lock screen -->
         <TextView
             style="@style/Section"
+            android:drawableStart="@drawable/ic_sec_lock"
             android:text="@string/lock_title" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -232,6 +291,7 @@
         <!-- Optional extras, all off at first -->
         <TextView
             style="@style/Section"
+            android:drawableStart="@drawable/ic_sec_extras"
             android:text="@string/extras_title" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -353,6 +413,7 @@
 
         <TextView
             style="@style/Section"
+            android:drawableStart="@drawable/ic_sec_theme"
             android:text="@string/theme_title" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -360,6 +421,15 @@
             android:background="@drawable/card_bg"
             android:orientation="vertical"
             android:padding="12dp">
+            <!-- The widget itself, drawn here as the launcher draws it, over a stand-in wallpaper. -->
+            <FrameLayout
+                android:id="@+id/preview_box"
+                android:layout_width="match_parent"
+                android:layout_height="168dp"
+                android:background="@drawable/preview_backdrop"
+                android:contentDescription="@string/preview_desc"
+                android:importantForAccessibility="yes"
+                android:padding="14dp" />
             <RadioGroup
                 android:id="@+id/theme_group"
                 android:layout_width="match_parent"
@@ -397,15 +467,65 @@
                     android:textColor="@color/ink"
                     android:textSize="16sp" />
             </RadioGroup>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:labelFor="@+id/opacity"
+                    android:text="@string/opacity_label"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+                <TextView
+                    android:id="@+id/opacity_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/soft"
+                    android:textDirection="ltr"
+                    android:textSize="14sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/opacity"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:max="100"
+                android:progressTint="@color/accent"
+                android:thumbTint="@color/accent" />
+            <TextView
+                style="@style/Hint"
+                android:layout_marginTop="0dp"
+                android:text="@string/opacity_hint" />
+            <Switch
+                android:id="@+id/show_clock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="@string/show_clock"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
         </LinearLayout>
 
         <Button
             android:id="@+id/refresh"
-            style="@android:style/Widget.Material.Button.Borderless.Colored"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/refresh_now" />
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/tonal_button"
+            android:drawableStart="@drawable/ic_refresh"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/key_ink"
+            android:paddingStart="20dp"
+            android:paddingEnd="24dp"
+            android:text="@string/refresh_now"
+            android:textColor="@color/key_ink"
+            android:textSize="15sp" />
 
         <TextView
             style="@style/Hint"

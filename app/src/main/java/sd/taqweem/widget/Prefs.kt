@@ -136,13 +136,32 @@ class Prefs(context: Context) {
         get() = p.getBoolean("smart_taps", false)
         set(v) = p.edit().putBoolean("smart_taps", v).apply()
 
+    /** Whether the widget shows its own clock (the status bar has one too). */
+    var showClock: Boolean
+        get() = p.getBoolean("show_clock", true)
+        set(v) = p.edit().putBoolean("show_clock", v).apply()
+
+    /** How solid the widget's background is, 0 (clear) to 100 (solid). */
+    var opacity: Int
+        get() = p.getInt("opacity", 100).coerceIn(0, 100)
+        set(v) = p.edit().putInt("opacity", v.coerceIn(0, 100)).apply()
+
     var lockNote: Boolean
         get() = p.getBoolean("lock_note", false)
         set(v) = p.edit().putBoolean("lock_note", v).apply()
 
+    /** When the background update last finished. */
+    var lastRun: Long
+        get() = p.getLong("last_run", 0)
+        set(v) = p.edit().putLong("last_run", v).apply()
+
     var lastError: String
         get() = p.getString("last_error", "") ?: ""
         set(v) = p.edit().putString("last_error", v).apply()
+
+    /** Calls [l] whenever anything saved changes, from the app or from the background update. */
+    fun listen(l: SharedPreferences.OnSharedPreferenceChangeListener) = p.registerOnSharedPreferenceChangeListener(l)
+    fun unlisten(l: SharedPreferences.OnSharedPreferenceChangeListener) = p.unregisterOnSharedPreferenceChangeListener(l)
 
     private fun place(key: String): Place? {
         val name = p.getString("${key}_name", null) ?: return null

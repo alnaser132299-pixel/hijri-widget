@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">التقويم الهجري</string>
     <string name="widget_name">التقويم الهجري</string>
-    <string name="widget_desc">الساعة والتاريخ الهجري والميلادي وطور القمر والطقس</string>
+    <string name="widget_desc">التاريخ الهجري والميلادي وطور القمر والساعة والطقس</string>
     <string name="moon_desc">القمر الليلة، مضاء بنسبة %1$d بالمئة</string>
     <string name="minus_day">إنقاص يوم من التاريخ الهجري</string>
     <string name="plus_day">زيادة يوم على التاريخ الهجري</string>
@@ -10,27 +10,29 @@
 
     <string name="today">اليوم</string>
     <string name="adjust_title">تصحيح التاريخ الهجري</string>
-    <string name="adjust_short">تصحيح الهجري</string>
-    <string name="adjust_hint">يُقرأ التاريخ من الإنترنت عدة مرات في اليوم حسب إعلان رؤية الهلال في السعودية، ويُحسب بتقويم أم القرى عند انقطاع الإنترنت. إذا أُعلنت بداية الشهر في بلدك بيوم مختلف، صحّحه هنا أو من أزرار الأداة. يبقى التصحيح محفوظاً حتى تعيده إلى الصفر.</string>
+    <string name="adjust_hint">إذا بدأ الشهر في بلدك بيوم مختلف عن إعلان السعودية، صحّحه هنا. يبقى التصحيح حتى تعيده إلى الصفر.</string>
+    <string name="adjust_reset">إعادة إلى الصفر</string>
     <string name="weather_title">الطقس</string>
     <string name="use_location">استخدام موقع الهاتف</string>
-    <string name="use_location_hint">على مستوى المدينة فقط، ويُستخدم لجلب الطقس ومعرفة اسم المدينة. يتحدّث الموقع كلما فتحت التطبيق، ولمس الأداة يفتحه.</string>
+    <string name="use_location_hint">على مستوى المدينة فقط، ويتحدّث كلما فتحت التطبيق.</string>
     <string name="city_label">المدينة عند إيقاف الموقع</string>
     <string name="save">حفظ</string>
-    <string name="weather_status">%1$s في %2$s، آخر تحديث %3$s</string>
+    <string name="weather_status">%1$s في %2$s</string>
+    <string name="weather_updated">آخر تحديث %1$s</string>
+    <string name="weather_too_old">الطقس الذي وصل أقدم من ست ساعات، فلا يظهر في الأداة.</string>
     <string name="weather_none">لم يُحدَّث الطقس بعد.</string>
     <string name="city_missing">لم يُعثر على هذه المدينة. جرّب اسماً آخر أو اكتبه بالإنجليزية.</string>
     <string name="lock_title">التاريخ على شاشة القفل</string>
     <string name="lock_switch">إظهار التاريخ الهجري على شاشة القفل</string>
-    <string name="lock_hint">إشعار هادئ بلا صوت يبقى على شاشة القفل. معظم هواتف أندرويد لا تسمح للتطبيقات بوضع أدوات على شاشة القفل، لذلك هذه هي الطريقة التي تعمل على كل الهواتف.</string>
+    <string name="lock_hint">إشعار هادئ بلا صوت، لأن معظم الهواتف لا تسمح بأدوات على شاشة القفل.</string>
     <string name="lock_channel">التاريخ الهجري على شاشة القفل</string>
     <string name="refresh_now">تحديث الآن</string>
     <string name="refreshing">جارٍ التحديث…</string>
     <string name="add_widget">إضافة الأداة إلى الشاشة الرئيسية</string>
-    <string name="add_by_hand">اضغط مطولاً على الشاشة الرئيسية، ثم اختر «الأدوات» أو «Widgets»، ثم «التقويم الهجري».</string>
+    <string name="add_by_hand">اضغط مطولاً على الشاشة الرئيسية، ثم اختر «الأدوات» أو «&#x2066;Widgets&#x2069;»، ثم «التقويم الهجري».</string>
     <string name="location_denied">لم تُمنح صلاحية الموقع، فسيُعرض طقس المدينة المختارة.</string>
     <string name="notify_denied">لم تُمنح صلاحية الإشعارات، فلن يظهر التاريخ على شاشة القفل.</string>
-    <string name="credits">مصادر البيانات: التاريخ الهجري من AlAdhan حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من Open-Meteo (CC BY 4.0). لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
+    <string name="credits">مصادر البيانات: التاريخ الهجري من &#x2066;AlAdhan&#x2069; حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من &#x2066;Open-Meteo (CC BY 4.0)&#x2069;. لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
     <string name="source_announced">حسب إعلان رؤية الهلال</string>
     <string name="source_counted">محسوب من آخر إعلان (بدون إنترنت)</string>
     <string name="source_ummalqura">حسب تقويم أم القرى (بدون إنترنت)</string>
@@ -51,7 +53,7 @@
         <item quantity="other">التاريخ الهجري مصحّح بـ %1$d يوم</item>
     </plurals>
     <string name="notify_denied_white">لم تُمنح صلاحية الإشعارات، فلن يصل تذكير الأيام البيض.</string>
-    <string name="exact_hint">ليظهر العدّاد التنازلي للصلاة، اسمح للتطبيق بضبط المنبّهات في وقتها بالضبط. من غير ذلك يظهر وقت الصلاة فقط.</string>
+    <string name="exact_hint">للعدّاد التنازلي اسمح بالمنبّهات الدقيقة، ومن غيرها يظهر وقت الصلاة فقط.</string>
     <string name="exact_button">السماح بالمنبّهات الدقيقة</string>
     <string name="prayer_in">بعد</string>
     <string name="prayer_no_place">حدّد المدينة لمواقيت الصلاة</string>
@@ -61,11 +63,11 @@
     <string name="white_text">الأيام الثالث عشر والرابع عشر والخامس عشر من الشهر الهجري.</string>
     <string name="extras_title">إضافات اختيارية</string>
     <string name="prayer_switch">مواقيت الصلاة</string>
-    <string name="prayer_hint">الصلاة القادمة والوقت الباقي لها في الحجمين العريض والكبير، حسب موقعك أو مدينة الطقس. تُحسب داخل الهاتف من غير إنترنت.</string>
+    <string name="prayer_hint">الصلاة القادمة والوقت الباقي لها، محسوبة في الهاتف من غير إنترنت.</string>
     <string name="prayer_method_label">طريقة الحساب</string>
     <string name="asr_hanafi">العصر على المذهب الحنفي</string>
     <string name="occasions_switch">المناسبات الإسلامية</string>
-    <string name="occasions_hint">عدّاد لرمضان والعيدين ويوم عرفة في الحجم الكبير، وفي العريض إذا كانت مواقيت الصلاة مطفأة.</string>
+    <string name="occasions_hint">عدّاد لرمضان والعيدين ويوم عرفة.</string>
     <string name="white_switch">تذكير بالأيام البيض</string>
     <string name="white_hint">إشعار مساء اليوم الثاني عشر من كل شهر هجري، ما عدا رمضان وذي الحجة.</string>
     <string name="theme_title">مظهر الأداة</string>
@@ -79,4 +81,11 @@
     <string name="forecast_title">توقعات الأسبوع</string>
     <string name="forecast_none">لم تصل توقعات الأسبوع بعد. تأكد من الاتصال بالإنترنت ثم حدّث.</string>
     <string name="today_word">اليوم</string>
+    <string name="sunrise">الشروق</string>
+    <string name="sunset">الغروب</string>
+    <string name="preview_desc">معاينة الأداة بالمظهر المختار</string>
+    <string name="opacity_label">درجة تعتيم الخلفية</string>
+    <string name="opacity_hint">مع الشفافية العالية قد يصعب قراءة النص فوق الخلفيات الفاتحة.</string>
+    <string name="show_clock">إظهار الساعة في الأداة</string>
+    <string name="refresh_done">تم التحديث</string>
 </resources>

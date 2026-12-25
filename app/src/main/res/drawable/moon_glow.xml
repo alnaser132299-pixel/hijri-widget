@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A faint halo round the moon, so it reads as moonlight. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="50%"
+        android:startColor="@color/moon_glow"
+        android:centerColor="@color/moon_glow"
+        android:endColor="#00000000" />
+</shape>

@@ -31,7 +31,8 @@ object WidgetRenderer {
         val moon = MoonPainter.litPart(moonPx, t.moon)
         val prefs = Prefs(c)
         val wideRows = 0 // the wide size puts an optional line where the place name was, so it never grows
-        val largeRows = Sizing.largeRows(t.prayerText != null, t.occasion != null)
+        // The large size always has the prayer line or, with prayers off, the moon and sun line in its place.
+        val largeRows = Sizing.largeRows(true, t.occasion != null)
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             RemoteViews(
                 mapOf(
@@ -53,16 +54,18 @@ object WidgetRenderer {
         R.id.clock to R.color.dyn_ink, R.id.greg to R.color.dyn_soft, R.id.hijri to R.color.dyn_ink, R.id.year to R.color.dyn_soft,
         R.id.wx_text to R.color.dyn_ink, R.id.wx_place to R.color.dyn_soft, R.id.prayer_text to R.color.dyn_ink,
         R.id.prayer_in to R.color.dyn_soft, R.id.prayer_left to R.color.dyn_ink, R.id.occasion to R.color.dyn_accent,
-        R.id.adj_value to R.color.dyn_ink, R.id.adj_label to R.color.dyn_soft,
+        R.id.info to R.color.dyn_soft,
     )
 
-    private fun theme(c: Context, v: RemoteViews, theme: Theme) {
+    private fun theme(c: Context, v: RemoteViews, theme: Theme, opacity: Int) {
+        // The background is an image, so the person's see-through level applies to every look.
+        v.setInt(R.id.bg, "setImageAlpha", (opacity.coerceIn(0, 100) * 255 + 50) / 100)
         when (theme) {
             Theme.PAPER -> Unit
-            Theme.GLASS -> v.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg_glass)
+            Theme.GLASS -> v.setImageViewResource(R.id.bg, R.drawable.widget_bg_glass)
             Theme.PATTERN -> v.setViewVisibility(R.id.ornament, View.VISIBLE)
             Theme.WALLPAPER -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                v.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg_dynamic)
+                v.setImageViewResource(R.id.bg, R.drawable.widget_bg_dynamic)
                 // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
                 for ((id, color) in TEXTS) v.setColorStateList(id, "setTextColor", color)
             }
@@ -93,6 +96,11 @@ object WidgetRenderer {
                 v.setViewVisibility(R.id.prayer_left, View.GONE)
             }
         }
+        // Large, with prayers off: tonight's moon, and sunrise and sunset, in the prayer line's place.
+        if (!showPrayer && look == Look.LARGE && t.info.isNotBlank()) {
+            v.setViewVisibility(R.id.info, View.VISIBLE)
+            v.setTextViewText(R.id.info, t.info)
+        }
         val occasion = t.occasion ?: return
         if (look == Look.LARGE) {
             v.setViewVisibility(R.id.occasion, View.VISIBLE)
@@ -110,7 +118,8 @@ object WidgetRenderer {
 
     internal fun build(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap, prefs: Prefs = Prefs(c)): RemoteViews {
         val v = buildBase(c, look, t, moon)
-        theme(c, v, prefs.theme)
+        if (!prefs.showClock) v.setViewVisibility(R.id.clock, View.GONE)
+        theme(c, v, prefs.theme, prefs.opacity)
         if (look != Look.SMALL) extras(c, v, look, t)
         if (prefs.smartTaps) taps(c, v, look)
         return v
@@ -127,6 +136,8 @@ object WidgetRenderer {
         v.setImageViewBitmap(R.id.moon_lit, moon)
         v.setContentDescription(R.id.moon_box, c.getString(R.string.moon_desc, (t.moon.lit * 100).toInt()))
         v.setOnClickPendingIntent(R.id.root, openApp(c))
+        // The moon opens the app at the Hijri correction, which is needed about once a month.
+        v.setOnClickPendingIntent(R.id.moon_box, openApp(c, MainActivity.FOCUS_ADJUST))
 
         if (look == Look.SMALL) {
             v.setTextViewText(R.id.hijri, t.hijriText)
@@ -150,15 +161,7 @@ object WidgetRenderer {
             "↑${Today.temp(wx.high)} ↓${Today.temp(wx.low)}" else ""
         v.setTextViewText(R.id.wx_place, if (wx != null) listOf(range, t.place).filter { it.isNotBlank() }.joinToString("  ·  ") else "")
 
-        v.setOnClickPendingIntent(R.id.btn_minus, action(c, ActionReceiver.ACTION_MINUS, 1))
-        v.setOnClickPendingIntent(R.id.btn_plus, action(c, ActionReceiver.ACTION_PLUS, 2))
-        v.setBoolean(R.id.btn_minus, "setEnabled", t.adjust > -Hijri.MAX_ADJUST)
-        v.setBoolean(R.id.btn_plus, "setEnabled", t.adjust < Hijri.MAX_ADJUST)
-        if (look == Look.LARGE) {
-            v.setTextViewText(R.id.adj_value, adjustText(t.adjust))
-            v.setContentDescription(R.id.adj_value, c.resources.getQuantityString(R.plurals.adjust_desc, kotlin.math.abs(t.adjust), kotlin.math.abs(t.adjust)) + if (t.adjust < 0) " " + c.getString(R.string.backward) else if (t.adjust > 0) " " + c.getString(R.string.forward) else "")
-            v.setOnClickPendingIntent(R.id.btn_refresh, action(c, ActionReceiver.ACTION_REFRESH, 3))
-        }
+        if (look == Look.LARGE) v.setOnClickPendingIntent(R.id.btn_refresh, action(c, ActionReceiver.ACTION_REFRESH, 3))
         return v
     }
 
@@ -178,8 +181,11 @@ object WidgetRenderer {
         Sky.STORM -> R.drawable.wx_storm
     }
 
-    private fun openApp(c: Context) = PendingIntent.getActivity(
-        c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    private fun openApp(c: Context, focus: String? = null) = PendingIntent.getActivity(
+        c, if (focus == null) 0 else 4,
+        Intent(c, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .apply { if (focus != null) putExtra(MainActivity.EXTRA_FOCUS, focus) },
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

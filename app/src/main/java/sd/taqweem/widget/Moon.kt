@@ -7,7 +7,20 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** How much of the moon is lit (0 new, 1 full) and whether it is growing. */
-data class MoonPhase(val lit: Double, val waxing: Boolean, val turn: Double)
+data class MoonPhase(val lit: Double, val waxing: Boolean, val turn: Double) {
+    /** The phase's Arabic name, from where the moon is in its cycle (0 new, 0.5 full). */
+    val name: String
+        get() = when {
+            turn < 0.03 || turn >= 0.97 -> "محاق"
+            turn < 0.22 -> "هلال متزايد"
+            turn < 0.28 -> "تربيع أول"
+            turn < 0.47 -> "أحدب متزايد"
+            turn < 0.53 -> "بدر"
+            turn < 0.72 -> "أحدب متناقص"
+            turn < 0.78 -> "تربيع أخير"
+            else -> "هلال متناقص"
+        }
+}
 
 /**
  * The true times of new moon, quarters and full moon (Meeus, "Astronomical Algorithms", ch. 49),

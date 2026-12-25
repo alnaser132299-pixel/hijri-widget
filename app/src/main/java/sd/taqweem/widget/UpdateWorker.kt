@@ -44,6 +44,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
 
         Reminders.whiteDays(c)
         WidgetRenderer.updateAll(c)
+        prefs.lastRun = System.currentTimeMillis() // tells an open settings screen the update is over
         // A failed read waits for the next hourly run; retrying sooner only drains the battery.
         return Result.success()
     }

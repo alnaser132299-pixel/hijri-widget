@@ -5,8 +5,9 @@
     <color name="ink">#16201F</color>
     <color name="soft">#4A5250</color>
     <color name="accent">#8A5D0B</color>
-    <color name="moon_lit">#B07A14</color>
-    <color name="moon_shadow">#E3DBCB</color>
+    <color name="moon_lit">#F4F0E4</color>
+    <!-- In the day the moon sits in a small disc of night sky, so its pale light still shows. -->
+    <color name="moon_shadow">#2C3B3A</color>
     <color name="key">#E6DCC6</color>
     <color name="key_ink">#16201F</color>
     <color name="card">#FFFFFF</color>
@@ -18,10 +19,12 @@
     <color name="icon_bg">#0E2E2D</color>
     <!-- Themes. dyn_* follow the wallpaper on Android 12 and later (values-v31); here they fall back to the day colours. -->
     <color name="pattern">#1C16201F</color>
-    <color name="ground_glass">#A6F4EFE4</color>
-    <color name="glass_edge">#40FFFFFF</color>
+    <color name="ground_glass">#C2F4EFE4</color>
+    <color name="glass_edge">#80FFFFFF</color>
     <color name="dyn_ground">#F4EFE4</color>
     <color name="dyn_ink">#16201F</color>
     <color name="dyn_soft">#4A5250</color>
     <color name="dyn_accent">#8A5D0B</color>
+    <color name="moon_glow">#262C3B3A</color>
+    <color name="glass_top">#E0FBF8F1</color>
 </resources>

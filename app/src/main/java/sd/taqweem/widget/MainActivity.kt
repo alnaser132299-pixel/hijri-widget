@@ -5,6 +5,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -17,9 +18,14 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
@@ -30,14 +36,26 @@ class MainActivity : Activity() {
     private lateinit var prefs: Prefs
     private val main = Handler(Looper.getMainLooper())
     private var binding = false
+    private var refreshing = false
+    private var showQueued = false
+
+    /** Redraws this screen whenever the background update saves something, so it always matches the widget. */
+    private val saved = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (refreshing && key in DONE_KEYS) stopRefreshing()
+        if (!showQueued) {
+            showQueued = true
+            main.postDelayed({ showQueued = false; if (!isFinishing) show() }, 150)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
 
-        findViewById<Button>(R.id.minus).setOnClickListener { changeAdjust(-1) }
-        findViewById<Button>(R.id.plus).setOnClickListener { changeAdjust(+1) }
+        findViewById<ImageButton>(R.id.minus).setOnClickListener { changeAdjust(-1) }
+        findViewById<ImageButton>(R.id.plus).setOnClickListener { changeAdjust(+1) }
+        findViewById<Button>(R.id.adjust_reset).setOnClickListener { changeAdjust(-Today.now(this).adjust) }
 
         val city = findViewById<EditText>(R.id.city)
         city.setText(prefs.city)
@@ -47,13 +65,91 @@ class MainActivity : Activity() {
         findViewById<Switch>(R.id.use_location).setOnCheckedChangeListener { _, on -> if (!binding) onLocationSwitch(on) }
         findViewById<Switch>(R.id.lock_note).setOnCheckedChangeListener { _, on -> if (!binding) onLockSwitch(on) }
 
-        findViewById<Button>(R.id.refresh).setOnClickListener {
-            Scheduler.refreshNow(this, force = true)
-            toast(R.string.refreshing)
-            watchForResult()
-        }
+        findViewById<Button>(R.id.refresh).setOnClickListener { refresh() }
+        findViewById<ImageButton>(R.id.refresh_top).setOnClickListener { refresh() }
         findViewById<Button>(R.id.add_widget).setOnClickListener { pinWidget() }
         setUpExtras()
+        setUpLook()
+        focus(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        focus(intent)
+    }
+
+    /** The widget's moon opens the app here, at the Hijri correction. */
+    private fun focus(i: Intent?) {
+        if (i?.getStringExtra(EXTRA_FOCUS) != FOCUS_ADJUST) return
+        val scroll = findViewById<ScrollView>(R.id.scroll)
+        val card = findViewById<View>(R.id.adjust_card)
+        scroll.post {
+            scroll.smoothScrollTo(0, (card.top - 56 * resources.displayMetrics.density).toInt().coerceAtLeast(0))
+            card.alpha = 0.4f
+            card.animate().alpha(1f).setDuration(600).start()
+        }
+    }
+
+    private fun refresh() {
+        refreshing = true
+        Scheduler.refreshNow(this, force = true)
+        showRefreshing()
+        // If nothing comes back (no internet), stop the spinner anyway; the status line says what's shown.
+        main.postDelayed({ if (refreshing) stopRefreshing() }, 30_000)
+    }
+
+    private fun stopRefreshing() {
+        refreshing = false
+        showRefreshing()
+    }
+
+    private fun showRefreshing() {
+        findViewById<ProgressBar>(R.id.refresh_progress).visibility = if (refreshing) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.refresh_top).visibility = if (refreshing) View.INVISIBLE else View.VISIBLE
+        findViewById<Button>(R.id.refresh).apply {
+            isEnabled = !refreshing
+            setText(if (refreshing) R.string.refreshing else R.string.refresh_now)
+        }
+    }
+
+    private fun setUpLook() {
+        findViewById<Switch>(R.id.show_clock).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.showClock = on; changed() } }
+        findViewById<SeekBar>(R.id.opacity).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                prefs.opacity = value
+                opacityText(value)
+                // The preview follows the finger; the widgets themselves are redrawn when it lifts.
+                findViewById<FrameLayout>(R.id.preview_box).findViewById<ImageView>(R.id.bg)?.imageAlpha = (value * 255 + 50) / 100
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) = changed()
+        })
+    }
+
+    private fun opacityText(v: Int) {
+        findViewById<TextView>(R.id.opacity_value).text = "\u2066${Today.num(v)}٪\u2069"
+    }
+
+    /** The widget itself, built exactly as for the home screen, in the chosen look. */
+    private fun preview(t: Today) {
+        val box = findViewById<FrameLayout>(R.id.preview_box)
+        val moon = MoonPainter.litPart((64 * resources.displayMetrics.density).toInt(), t.moon)
+        runCatching { WidgetRenderer.build(this, Look.WIDE, t, moon, prefs).apply(this, box) }.onSuccess { v ->
+            box.removeAllViews()
+            // Only a picture here: taps on it do nothing.
+            disableTaps(v)
+            box.addView(v)
+        }
+    }
+
+    private fun disableTaps(v: View) {
+        v.setOnClickListener(null)
+        v.isClickable = false
+        v.isFocusable = false
+        v.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) disableTaps(v.getChildAt(i))
     }
 
     private fun setUpExtras() {
@@ -118,10 +214,16 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        prefs.listen(saved)
         freshPlace()
         // The person may have just allowed exact alarms in the system settings.
         WidgetRenderer.updateAll(this)
         show()
+    }
+
+    override fun onPause() {
+        prefs.unlisten(saved)
+        super.onPause()
     }
 
     /** Opening the app is the moment a fresh place is allowed without background access. */
@@ -147,9 +249,14 @@ class MainActivity : Activity() {
         val px = resources.getDimensionPixelSize(R.dimen.app_moon)
         findViewById<ImageView>(R.id.app_moon_lit).setImageBitmap(MoonPainter.litPart(px, t.moon))
         findViewById<View>(R.id.app_moon).contentDescription = getString(R.string.moon_desc, (t.moon.lit * 100).toInt())
-        findViewById<TextView>(R.id.adjust_value).text = WidgetRenderer.adjustText(t.adjust)
-        findViewById<Button>(R.id.minus).isEnabled = t.adjust > -Hijri.MAX_ADJUST
-        findViewById<Button>(R.id.plus).isEnabled = t.adjust < Hijri.MAX_ADJUST
+        findViewById<TextView>(R.id.adjust_value).apply {
+            text = WidgetRenderer.adjustText(t.adjust)
+            contentDescription = resources.getQuantityString(R.plurals.adjust_desc, kotlin.math.abs(t.adjust), kotlin.math.abs(t.adjust)) +
+                if (t.adjust < 0) " " + getString(R.string.backward) else if (t.adjust > 0) " " + getString(R.string.forward) else ""
+        }
+        findViewById<ImageButton>(R.id.minus).isEnabled = t.adjust > -Hijri.MAX_ADJUST
+        findViewById<ImageButton>(R.id.plus).isEnabled = t.adjust < Hijri.MAX_ADJUST
+        findViewById<View>(R.id.adjust_reset).visibility = if (t.adjust != 0) View.VISIBLE else View.GONE
 
         binding = true
         findViewById<Switch>(R.id.use_location).isChecked = prefs.useLocation && Locator.hasPermission(this)
@@ -159,6 +266,9 @@ class MainActivity : Activity() {
         findViewById<Switch>(R.id.occasions_on).isChecked = prefs.occasionsOn
         findViewById<Switch>(R.id.white_on).isChecked = prefs.whiteDaysOn && LockNote.allowed(this)
         findViewById<Switch>(R.id.smart_taps).isChecked = prefs.smartTaps
+        findViewById<Switch>(R.id.show_clock).isChecked = prefs.showClock
+        findViewById<SeekBar>(R.id.opacity).progress = prefs.opacity
+        opacityText(prefs.opacity)
         findViewById<RadioGroup>(R.id.theme_group).check(
             when (prefs.theme) {
                 Theme.GLASS -> R.id.theme_glass
@@ -172,18 +282,26 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.prayer_now).text = t.prayerText ?: ""
         findViewById<View>(R.id.exact_box).visibility =
             if (prefs.prayerOn && !Scheduler.exactAllowed(this)) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.city_box).alpha = if (prefs.useLocation) 0.6f else 1f
+        // The city is only asked for when the phone's place isn't used.
+        findViewById<View>(R.id.city_box).visibility = if (prefs.useLocation && Locator.hasPermission(this)) View.GONE else View.VISIBLE
 
-        val wx = prefs.weather
-        val status = findViewById<TextView>(R.id.weather_status)
-        status.text = when {
-            wx != null -> getString(
-                R.string.weather_status, "${Today.temp(wx.temp)} ${wx.sky.words}", prefs.weatherPlace.ifBlank { "—" },
-                DateUtils.getRelativeTimeSpanString(wx.fetchedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
-            )
+        // The same weather the widget shows, read from the same saved values, and when it came.
+        val wx = t.weather
+        findViewById<TextView>(R.id.weather_status).text = when {
+            wx != null -> getString(R.string.weather_status, "${t.tempText} ${wx.sky.words}", t.place.ifBlank { "—" })
             prefs.cityMissing && !prefs.useLocation -> getString(R.string.city_missing)
-            else -> getString(R.string.weather_none)
+            prefs.weather != null -> getString(R.string.weather_too_old)
+            else -> t.note.ifBlank { getString(R.string.weather_none) }
         }
+        val last = prefs.weather?.fetchedAt
+        findViewById<TextView>(R.id.weather_updated).apply {
+            visibility = if (last != null) View.VISIBLE else View.GONE
+            if (last != null) text = getString(
+                R.string.weather_updated,
+                DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+            )
+        }
+        preview(t)
         findViewById<View>(R.id.add_widget).visibility =
             if (WidgetRenderer.widgetIds(this).isEmpty()) View.VISIBLE else View.GONE
     }
@@ -197,18 +315,14 @@ class MainActivity : Activity() {
     private fun saveCity() {
         val v = findViewById<EditText>(R.id.city).text.toString().trim()
         if (v.isEmpty()) return
-        if (v != prefs.city) {
-            prefs.city = v
-            prefs.weather = null
-        }
-        Scheduler.refreshNow(this)
-        toast(R.string.refreshing)
-        watchForResult()
+        if (v != prefs.city) prefs.city = v
+        // The old weather stays, with its place name, until the new city's comes.
+        refresh()
     }
 
     private fun onLocationSwitch(on: Boolean) {
-        if (!on) { prefs.useLocation = false; prefs.weather = null; Scheduler.refreshNow(this); show(); return }
-        if (Locator.hasPermission(this)) { prefs.useLocation = true; prefs.weather = null; freshPlace(); Scheduler.refreshNow(this); show(); return }
+        if (!on) { prefs.useLocation = false; refresh(); show(); return }
+        if (Locator.hasPermission(this)) { prefs.useLocation = true; freshPlace(); refresh(); show(); return }
         requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
     }
 
@@ -230,9 +344,8 @@ class MainActivity : Activity() {
             REQ_LOCATION -> {
                 prefs.useLocation = granted
                 if (!granted) toast(R.string.location_denied)
-                prefs.weather = null
                 freshPlace()
-                Scheduler.refreshNow(this)
+                refresh()
             }
             REQ_WHITE -> {
                 prefs.whiteDaysOn = granted
@@ -256,11 +369,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Re-reads the saved results a few times while the update runs in the background. */
-    private fun watchForResult() {
-        for (s in 1..8) main.postDelayed({ if (!isFinishing) show() }, s * 2_500L)
-    }
-
     private fun toast(id: Int) = Toast.makeText(this, id, Toast.LENGTH_SHORT).show()
 
     override fun onDestroy() {
@@ -269,6 +377,10 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        const val EXTRA_FOCUS = "focus"
+        const val FOCUS_ADJUST = "adjust"
+        /** Saved by the background update when it has finished, with or without new weather. */
+        private val DONE_KEYS = setOf("last_run")
         private const val REQ_LOCATION = 1
         private const val REQ_NOTIFY = 3
         private const val REQ_WHITE = 4
