@@ -26,6 +26,7 @@ class WidgetPicturesTest {
         hijriText = "6 رجب",
         yearText = "1448 هـ",
         gregText = "الجمعة 25 ديسمبر",
+        gregShort = "25 ديسمبر",
         moon = MoonPhase(lit, waxing, if (waxing) lit / 2 else 1 - lit / 2),
         weather = if (wx) Weather(27, 2, false, 33, 17, System.currentTimeMillis()) else null,
         tempText = if (wx) Today.temp(27) else "",

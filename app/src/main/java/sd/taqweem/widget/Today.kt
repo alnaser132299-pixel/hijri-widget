@@ -27,6 +27,8 @@ data class Today(
     val occasion: String? = null,
     /** A quiet line for the space under the dates: tonight's moon, and sunrise and sunset where the place is known. */
     val info: String = "",
+    /** The Gregorian date without the weekday, for the small size. */
+    val gregShort: String = gregText,
 ) {
     companion object {
         private const val WEATHER_TOO_OLD = 6 * 60 * 60 * 1000L
@@ -114,6 +116,7 @@ data class Today(
                 prayerAt = prayerAt,
                 occasion = occasion,
                 info = info(c, prefs, now, moon, l),
+                gregShort = SimpleDateFormat("d MMMM", l).format(Date(now)),
             )
         }
     }

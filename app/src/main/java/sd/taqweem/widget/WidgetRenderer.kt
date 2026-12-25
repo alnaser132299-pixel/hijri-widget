@@ -140,6 +140,7 @@ object WidgetRenderer {
         v.setOnClickPendingIntent(R.id.moon_box, openApp(c, MainActivity.FOCUS_ADJUST))
 
         if (look == Look.SMALL) {
+            v.setTextViewText(R.id.greg, t.gregShort) // the weekday doesn't fit beside the moon
             v.setTextViewText(R.id.hijri, t.hijriText)
             v.setTextViewText(R.id.year, t.yearText)
             return v
