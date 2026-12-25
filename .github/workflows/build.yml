@@ -71,7 +71,7 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             gradle connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true --no-daemon
-            mkdir -p pictures && adb pull /sdcard/Android/data/sd.taqweem.widget/files/widget-pictures pictures/ || true
+            mkdir -p pictures; for i in 1 2 3; do adb wait-for-device; adb pull /sdcard/Android/data/sd.taqweem.widget/files/widget-pictures pictures/ && break; sleep 5; done; ls pictures/widget-pictures/*.png > /dev/null
             adb shell am force-stop sd.taqweem.widget; for i in 1 2 3 4 5; do adb shell am start -W -S -n sd.taqweem.widget/.MainActivity | grep -E "TotalTime" | tee -a startup.txt; sleep 2; done
       - name: Summary
         if: always()

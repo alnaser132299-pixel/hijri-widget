@@ -30,7 +30,8 @@ class AppOpensTest {
         val c = InstrumentationRegistry.getInstrumentation().targetContext
         val i = Intent(c, MainActivity::class.java).putExtra(MainActivity.EXTRA_FOCUS, MainActivity.FOCUS_ADJUST)
         ActivityScenario.launch<MainActivity>(i).use { s ->
-            s.onActivity { a -> assertTrue(a.findViewById<View>(R.id.adjust_card).visibility == View.VISIBLE) }
+            Thread.sleep(1500) // the scroll is smooth
+            s.onActivity { a -> assertTrue(a.findViewById<ScrollView>(R.id.scroll).scrollY > 0) }
         }
     }
 

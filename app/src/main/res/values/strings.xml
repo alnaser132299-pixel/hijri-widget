@@ -85,7 +85,7 @@
     <string name="sunset">الغروب</string>
     <string name="preview_desc">معاينة الأداة بالمظهر المختار</string>
     <string name="opacity_label">درجة تعتيم الخلفية</string>
-    <string name="opacity_hint">مع الشفافية العالية قد يصعب قراءة النص فوق الخلفيات الفاتحة.</string>
+    <string name="opacity_hint">أقل درجة ٢٠٪ حتى يبقى النص مقروءاً فوق أي خلفية.</string>
     <string name="show_clock">إظهار الساعة في الأداة</string>
-    <string name="refresh_done">تم التحديث</string>
+    <string name="moon_opens_adjust">لمسه يفتح تصحيح التاريخ الهجري</string>
 </resources>

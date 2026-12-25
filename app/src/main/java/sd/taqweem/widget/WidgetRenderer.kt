@@ -134,7 +134,7 @@ object WidgetRenderer {
         val v = RemoteViews(c.packageName, layout)
         v.setTextViewText(R.id.greg, t.gregText)
         v.setImageViewBitmap(R.id.moon_lit, moon)
-        v.setContentDescription(R.id.moon_box, c.getString(R.string.moon_desc, (t.moon.lit * 100).toInt()))
+        v.setContentDescription(R.id.moon_box, c.getString(R.string.moon_desc, (t.moon.lit * 100).toInt()) + "، " + c.getString(R.string.moon_opens_adjust))
         v.setOnClickPendingIntent(R.id.root, openApp(c))
         // The moon opens the app at the Hijri correction, which is needed about once a month.
         v.setOnClickPendingIntent(R.id.moon_box, openApp(c, MainActivity.FOCUS_ADJUST))

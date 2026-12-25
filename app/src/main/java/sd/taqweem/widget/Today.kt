@@ -87,7 +87,8 @@ data class Today(
             val now = System.currentTimeMillis()
             val l = locale()
             val h = HijriState.now(c)
-            val wx = prefs.weather?.takeIf { now - it.fetchedAt in 0..WEATHER_TOO_OLD }
+            // A city that wasn't found shows that, not the last city's weather.
+            val wx = prefs.weather?.takeIf { now - it.fetchedAt in 0..WEATHER_TOO_OLD && !(prefs.cityMissing && !prefs.useLocation) }
             val note = when {
                 wx != null -> ""
                 prefs.cityMissing && !prefs.useLocation -> c.getString(R.string.city_not_found_short)

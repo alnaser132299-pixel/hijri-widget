@@ -141,10 +141,10 @@ class Prefs(context: Context) {
         get() = p.getBoolean("show_clock", true)
         set(v) = p.edit().putBoolean("show_clock", v).apply()
 
-    /** How solid the widget's background is, 0 (clear) to 100 (solid). */
+    /** How solid the widget's background is, 20 to 100 (below that the text can't be read over a light wallpaper). */
     var opacity: Int
-        get() = p.getInt("opacity", 100).coerceIn(0, 100)
-        set(v) = p.edit().putInt("opacity", v.coerceIn(0, 100)).apply()
+        get() = p.getInt("opacity", 100).coerceIn(MIN_OPACITY, 100)
+        set(v) = p.edit().putInt("opacity", v.coerceIn(MIN_OPACITY, 100)).apply()
 
     var lockNote: Boolean
         get() = p.getBoolean("lock_note", false)
@@ -178,5 +178,6 @@ class Prefs(context: Context) {
 
     companion object {
         const val DEFAULT_CITY = "أم درمان"
+        const val MIN_OPACITY = 20
     }
 }

@@ -26,6 +26,20 @@
         android:layoutDirection="rtl"
         android:orientation="vertical"
         android:padding="10dp">
+        <!-- The Hijri date first and largest, sized down to fit a long month name. -->
+        <TextView
+            android:id="@+id/hijri"
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeTextType="uniform"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical|start"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/ink"
+            android:textSize="20sp" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -36,68 +50,6 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
-                <TextClock
-                    android:id="@+id/clock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-light"
-                    android:format12Hour="h:mm"
-                    android:format24Hour="H:mm"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/ink"
-                    android:textDirection="ltr"
-                    android:textSize="20sp" />
-            </LinearLayout>
-            <FrameLayout
-                android:id="@+id/moon_box"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:importantForAccessibility="yes">
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/moon_glow"
-                    android:importantForAccessibility="no"
-                    android:padding="2dp"
-                    android:src="@drawable/moon_disc" />
-                <ImageView
-                    android:id="@+id/moon_lit"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:padding="2dp"
-                    android:scaleType="fitCenter"
-                    android:tint="@color/moon_lit"
-                    android:tintMode="multiply" />
-            </FrameLayout>
-        </LinearLayout>
-        <TextView
-                    android:id="@+id/greg"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif"
-                    android:maxLines="1"
-                    android:textColor="@color/soft"
-                    android:textSize="12sp" />
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-                <TextView
-                    android:id="@+id/hijri"
-                    android:layout_width="match_parent"
-                    android:layout_height="22dp"
-                    android:autoSizeMaxTextSize="17sp"
-                    android:autoSizeMinTextSize="12sp"
-                    android:autoSizeTextType="uniform"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center_vertical|start"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:textColor="@color/ink"
-                    android:textSize="17sp" />
                 <TextView
                     android:id="@+id/year"
                     android:layout_width="match_parent"
@@ -107,5 +59,54 @@
                     android:maxLines="1"
                     android:textColor="@color/soft"
                     android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/greg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif"
+                    android:maxLines="1"
+                    android:textColor="@color/soft"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <FrameLayout
+                android:id="@+id/moon_box"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:importantForAccessibility="yes">
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/moon_glow"
+                    android:importantForAccessibility="no"
+                    android:padding="3dp"
+                    android:src="@drawable/moon_disc" />
+                <ImageView
+                    android:id="@+id/moon_lit"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:padding="3dp"
+                    android:scaleType="fitCenter"
+                    android:tint="@color/moon_lit"
+                    android:tintMode="multiply" />
+            </FrameLayout>
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <TextClock
+            android:id="@+id/clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-light"
+            android:format12Hour="h:mm"
+            android:format24Hour="H:mm"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/ink"
+            android:textDirection="ltr"
+            android:textSize="20sp" />
     </LinearLayout>
 </FrameLayout>

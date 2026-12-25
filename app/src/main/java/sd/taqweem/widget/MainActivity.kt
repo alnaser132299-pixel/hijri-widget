@@ -42,6 +42,8 @@ class MainActivity : Activity() {
     /** Redraws this screen whenever the background update saves something, so it always matches the widget. */
     private val saved = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (refreshing && key in DONE_KEYS) stopRefreshing()
+        // This screen's own settings redraw it themselves; the slider would otherwise redraw at every step.
+        if (key in OWN_KEYS) return@OnSharedPreferenceChangeListener
         if (!showQueued) {
             showQueued = true
             main.postDelayed({ showQueued = false; if (!isFinishing) show() }, 150)
@@ -70,7 +72,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.add_widget).setOnClickListener { pinWidget() }
         setUpExtras()
         setUpLook()
-        focus(intent)
+        if (savedInstanceState == null) focus(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -96,8 +98,11 @@ class MainActivity : Activity() {
         Scheduler.refreshNow(this, force = true)
         showRefreshing()
         // If nothing comes back (no internet), stop the spinner anyway; the status line says what's shown.
-        main.postDelayed({ if (refreshing) stopRefreshing() }, 30_000)
+        main.removeCallbacks(giveUp)
+        main.postDelayed(giveUp, 30_000)
     }
+
+    private val giveUp = Runnable { if (refreshing) stopRefreshing() }
 
     private fun stopRefreshing() {
         refreshing = false
@@ -288,8 +293,8 @@ class MainActivity : Activity() {
         // The same weather the widget shows, read from the same saved values, and when it came.
         val wx = t.weather
         findViewById<TextView>(R.id.weather_status).text = when {
-            wx != null -> getString(R.string.weather_status, "${t.tempText} ${wx.sky.words}", t.place.ifBlank { "—" })
             prefs.cityMissing && !prefs.useLocation -> getString(R.string.city_missing)
+            wx != null -> getString(R.string.weather_status, "${t.tempText} ${wx.sky.words}", t.place.ifBlank { "—" })
             prefs.weather != null -> getString(R.string.weather_too_old)
             else -> t.note.ifBlank { getString(R.string.weather_none) }
         }
@@ -301,7 +306,8 @@ class MainActivity : Activity() {
                 DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
             )
         }
-        preview(t)
+        // After the screen is drawn, so opening the app isn't slowed down by it.
+        findViewById<View>(R.id.preview_box).post { if (!isFinishing) preview(t) }
         findViewById<View>(R.id.add_widget).visibility =
             if (WidgetRenderer.widgetIds(this).isEmpty()) View.VISIBLE else View.GONE
     }
@@ -381,6 +387,7 @@ class MainActivity : Activity() {
         const val FOCUS_ADJUST = "adjust"
         /** Saved by the background update when it has finished, with or without new weather. */
         private val DONE_KEYS = setOf("last_run")
+        private val OWN_KEYS = setOf("opacity", "show_clock", "theme", "smart_taps", "occasions_on", "prayer_on", "prayer_method", "asr_hanafi")
         private const val REQ_LOCATION = 1
         private const val REQ_NOTIFY = 3
         private const val REQ_WHITE = 4
