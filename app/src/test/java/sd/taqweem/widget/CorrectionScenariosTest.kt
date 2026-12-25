@@ -108,7 +108,8 @@ class CorrectionScenariosTest {
     @Test fun sourceOfTheDate() {
         val o = Hijri.Online(HDate(1448, 7, 10), 1000)
         assertEquals(Hijri.Source.ANNOUNCED, Hijri.source(1000, o, uq))
-        assertEquals(Hijri.Source.ANNOUNCED, Hijri.source(1001, o, uq))
+        assertEquals(Hijri.Source.COUNTED, Hijri.source(1001, o, uq))
+        assertEquals(Hijri.Source.COUNTED, Hijri.source(999, o, uq))
         assertEquals(Hijri.Source.COUNTED, Hijri.source(1005, o, uq))
         assertEquals(Hijri.Source.UMM_AL_QURA, Hijri.source(1100, o, uq))
         assertEquals(Hijri.Source.UMM_AL_QURA, Hijri.source(1000, null, uq))

@@ -97,10 +97,10 @@ object Hijri {
 
     enum class Source { ANNOUNCED, COUNTED, UMM_AL_QURA }
 
-    /** Where today's date comes from: today's or yesterday's announcement, counted on from an older one, or Umm al-Qura. */
+    /** Where today's date comes from: today's announcement, counted from an older one, or Umm al-Qura. */
     fun source(today: Long, online: Online?, conv: HijriConverter, known: Map<Int, Int> = emptyMap()): Source = when {
         fromAnnouncement(today, online, conv, known) == null -> Source.UMM_AL_QURA
-        today - online!!.fetchedDay <= 1 -> Source.ANNOUNCED
+        today == online!!.fetchedDay -> Source.ANNOUNCED
         else -> Source.COUNTED
     }
 
