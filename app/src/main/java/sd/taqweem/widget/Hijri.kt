@@ -22,8 +22,12 @@ object Hijri {
     /** The date the internet gave for one Gregorian day. */
     data class Online(val date: HDate, val fetchedDay: Long)
 
-    /** A correction the person made, and the month (as shown before the correction) it was made in. */
-    data class Adjust(val days: Int, val monthKey: Int)
+    /**
+     * The person's own correction. [steps] is what they pressed (−2..2). On the day they pressed,
+     * [label] is shown as is, so a day 30 the base lacks can be chosen. On every other day the base
+     * is moved by [days], the Gregorian-day offset that [label] stood for. It stays until they change it.
+     */
+    data class Adjust(val steps: Int, val days: Int, val anchorDay: Long, val label: HDate)
 
     fun valid(h: HDate) = h.year in 1400..1600 && h.month in 1..12 && h.day in 1..30
 
@@ -62,12 +66,15 @@ object Hijri {
      * up to day 29, since nobody knows yet whether the month has 29 or 30 days. Otherwise Umm al-Qura.
      */
     fun base(today: Long, online: Online?, conv: HijriConverter): HDate {
-        if (online != null && valid(online.date)) {
-            val gap = today - online.fetchedDay
-            if (gap == 0L) return online.date
-            if (gap in 1..28 && online.date.day + gap <= 29) return online.date.copy(day = (online.date.day + gap).toInt())
-        }
+        if (online != null && usesOnline(today, online)) return online.date.copy(day = (online.date.day + today - online.fetchedDay).toInt())
         return conv.toHijri(today)
+    }
+
+    /** Whether today's date comes from the announcement (otherwise from Umm al-Qura). */
+    fun usesOnline(today: Long, online: Online?): Boolean {
+        if (online == null || !valid(online.date)) return false
+        val gap = today - online.fetchedDay
+        return gap == 0L || (gap in 1..28 && online.date.day + gap <= 29)
     }
 
     /** How many days a date is from Umm al-Qura's date for [today]; a day 30 Umm al-Qura lacks counts as the day after 29. */
@@ -82,14 +89,41 @@ object Hijri {
 
     fun clampAdjust(v: Int) = v.coerceIn(-MAX_ADJUST, MAX_ADJUST)
 
-    /** The correction still in force: it lasts until the month it was made in ends. */
-    fun activeAdjust(base: HDate, adjust: Adjust?): Int =
-        if (adjust == null || adjust.monthKey != base.monthKey) 0 else clampAdjust(adjust.days)
+    /** One step of the person's correction. Day 30 can always be reached, since a country's month may have 30 days. */
+    fun step(h: HDate, dir: Int): HDate = if (dir > 0) {
+        when {
+            h.day < 30 -> h.copy(day = h.day + 1)
+            h.month == 12 -> HDate(h.year + 1, 1, 1)
+            else -> HDate(h.year, h.month + 1, 1)
+        }
+    } else {
+        when {
+            h.day > 1 -> h.copy(day = h.day - 1)
+            h.month == 1 -> HDate(h.year - 1, 12, 30)
+            else -> HDate(h.year, h.month - 1, 30)
+        }
+    }
+
+    /** Where a date sits in days; a day 30 the calendar lacks sits on its day 29. */
+    private fun position(h: HDate, conv: HijriConverter): Long = conv.toEpochDay(h.copy(day = minOf(h.day, 29)))
+
+    /** The correction after one more press, or null when it comes back to none. Unchanged when at the limit. */
+    fun press(today: Long, online: Online?, current: Adjust?, dir: Int, conv: HijriConverter): Adjust? {
+        val steps = (current?.steps ?: 0) + dir
+        if (kotlin.math.abs(steps) > MAX_ADJUST) return current
+        if (steps == 0) return null
+        val b = base(today, online, conv)
+        val label = step(today(today, online, current, conv), dir)
+        val days = (position(label, conv) - position(b, conv)).toInt()
+        return Adjust(steps, days, today, label)
+    }
 
     /** Today's Hijri date with the person's own correction. */
     fun today(today: Long, online: Online?, adjust: Adjust?, conv: HijriConverter): HDate {
         val b = base(today, online, conv)
-        return plusDays(b, activeAdjust(b, adjust), conv)
+        if (adjust == null) return b
+        if (adjust.anchorDay == today && valid(adjust.label)) return adjust.label
+        return plusDays(b, adjust.days.coerceIn(-3, 3), conv)
     }
 
     fun monthName(h: HDate) = MONTHS[(h.month - 1).coerceIn(0, 11)]

@@ -4,13 +4,13 @@
     <string name="widget_name">التقويم الهجري</string>
     <string name="widget_desc">الساعة والتاريخ الهجري والميلادي وطور القمر والطقس</string>
     <string name="moon_desc">القمر الليلة، مضاء بنسبة %1$d بالمئة</string>
-        <string name="minus_day">إنقاص يوم من التاريخ الهجري</string>
+    <string name="minus_day">إنقاص يوم من التاريخ الهجري</string>
     <string name="plus_day">زيادة يوم على التاريخ الهجري</string>
     <string name="refresh">تحديث</string>
 
     <string name="today">اليوم</string>
     <string name="adjust_title">تصحيح التاريخ الهجري</string>
-    <string name="adjust_hint">يُقرأ التاريخ يومياً من الإنترنت حسب إعلان رؤية الهلال في السعودية، ويُحسب بتقويم أم القرى عند انقطاع الإنترنت. إذا أُعلنت بداية الشهر في بلدك بيوم مختلف، صحّحه هنا أو من أزرار الأداة. يبقى التصحيح حتى نهاية الشهر الهجري، ثم يعود التاريخ إلى الإعلان.</string>
+    <string name="adjust_hint">يُقرأ التاريخ من الإنترنت عدة مرات في اليوم حسب إعلان رؤية الهلال في السعودية، ويُحسب بتقويم أم القرى عند انقطاع الإنترنت. إذا أُعلنت بداية الشهر في بلدك بيوم مختلف، صحّحه هنا أو من أزرار الأداة. يبقى التصحيح محفوظاً حتى تعيده إلى الصفر.</string>
     <string name="weather_title">الطقس</string>
     <string name="use_location">استخدام موقع الهاتف</string>
     <string name="use_location_hint">على مستوى المدينة فقط، ويُستخدم لجلب الطقس ومعرفة اسم المدينة. يتحدّث الموقع كلما فتحت التطبيق، ولمس الأداة يفتحه.</string>
@@ -30,16 +30,21 @@
     <string name="location_denied">لم تُمنح صلاحية الموقع، فسيُعرض طقس المدينة المختارة.</string>
     <string name="notify_denied">لم تُمنح صلاحية الإشعارات، فلن يظهر التاريخ على شاشة القفل.</string>
     <string name="credits">مصادر البيانات: التاريخ الهجري من AlAdhan حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من Open-Meteo (CC BY 4.0). لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
+    <string name="source_announced">حسب إعلان رؤية الهلال</string>
+    <string name="source_ummalqura">حسب تقويم أم القرى (بدون إنترنت)</string>
+    <string name="source_adjusted">مع تصحيحك اليدوي</string>
+    <string name="backward">للخلف</string>
+    <string name="forward">للأمام</string>
     <string name="weather_failed">تعذّر تحديث الطقس</string>
     <string name="weather_unavailable">الطقس غير متاح</string>
     <string name="city_not_found_short">المدينة غير موجودة</string>
     <string name="your_place">موقعك الحالي</string>
     <plurals name="adjust_desc">
         <item quantity="zero">لا تصحيح للتاريخ الهجري</item>
-        <item quantity="one">تصحيح التاريخ الهجري: %1$d يوم</item>
-        <item quantity="two">تصحيح التاريخ الهجري: %1$d يومان</item>
-        <item quantity="few">تصحيح التاريخ الهجري: %1$d أيام</item>
-        <item quantity="many">تصحيح التاريخ الهجري: %1$d يوماً</item>
-        <item quantity="other">تصحيح التاريخ الهجري: %1$d يوم</item>
+        <item quantity="one">التاريخ الهجري مصحّح بيوم واحد</item>
+        <item quantity="two">التاريخ الهجري مصحّح بيومين</item>
+        <item quantity="few">التاريخ الهجري مصحّح بـ %1$d أيام</item>
+        <item quantity="many">التاريخ الهجري مصحّح بـ %1$d يوماً</item>
+        <item quantity="other">التاريخ الهجري مصحّح بـ %1$d يوم</item>
     </plurals>
 </resources>

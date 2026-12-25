@@ -16,11 +16,13 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
         val date = LocalDate.now(ZoneId.systemDefault())
         val today = date.toEpochDay()
 
-        // The announced Hijri date, once a day. A date more than two days from Umm al-Qura is not believed.
-        if (prefs.online?.fetchedDay != today && prefs.onlineTriedDay != today) {
+        // The announced Hijri date: on a new day, and again every few hours, since an announcement can come late.
+        // A date more than two days from Umm al-Qura is not believed.
+        val force = inputData.getBoolean(FORCE, false)
+        if (force || prefs.online?.fetchedDay != today || now - prefs.onlineAskedAt > ASK_AGAIN_MS) {
             runCatching {
                 val net = AlAdhan.hijriFor(date.year, date.monthValue, date.dayOfMonth)
-                prefs.onlineTriedDay = today
+                prefs.onlineAskedAt = now
                 if (Hijri.believable(net, today, UmmAlQura)) prefs.online = Hijri.Online(net, today)
             }.onFailure { /* the date by Umm al-Qura stands in */ }
         }
@@ -40,6 +42,11 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
         WidgetRenderer.updateAll(c)
         // A failed read waits for the next hourly run; retrying sooner only drains the battery.
         return Result.success()
+    }
+
+    companion object {
+        const val FORCE = "force"
+        private const val ASK_AGAIN_MS = 4 * 60 * 60 * 1000L
     }
 
     private fun weatherPlace(c: Context, prefs: Prefs, now: Long): Place? {

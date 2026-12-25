@@ -26,8 +26,10 @@ object Scheduler {
         midnight(c)
     }
 
-    fun refreshNow(c: Context) {
-        val req = OneTimeWorkRequestBuilder<UpdateWorker>().setConstraints(online).build()
+    /** [force] asks for the Hijri date again even if it was read a moment ago (the person pressed refresh). */
+    fun refreshNow(c: Context, force: Boolean = false) {
+        val req = OneTimeWorkRequestBuilder<UpdateWorker>().setConstraints(online)
+            .setInputData(androidx.work.Data.Builder().putBoolean(UpdateWorker.FORCE, force).build()).build()
         WorkManager.getInstance(c).enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, req)
     }
 

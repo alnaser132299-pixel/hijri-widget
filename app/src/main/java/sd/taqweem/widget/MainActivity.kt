@@ -43,7 +43,7 @@ class MainActivity : Activity() {
         findViewById<Switch>(R.id.lock_note).setOnCheckedChangeListener { _, on -> if (!binding) onLockSwitch(on) }
 
         findViewById<Button>(R.id.refresh).setOnClickListener {
-            Scheduler.refreshNow(this)
+            Scheduler.refreshNow(this, force = true)
             toast(R.string.refreshing)
             watchForResult()
         }
@@ -68,6 +68,13 @@ class MainActivity : Activity() {
         val t = Today.now(this)
         findViewById<TextView>(R.id.today_hijri).text = "${t.hijriText} ${t.yearText}"
         findViewById<TextView>(R.id.today_greg).text = t.gregText
+        findViewById<TextView>(R.id.today_source).setText(
+            when {
+                t.adjust != 0 -> R.string.source_adjusted
+                t.announced -> R.string.source_announced
+                else -> R.string.source_ummalqura
+            },
+        )
         val px = resources.getDimensionPixelSize(R.dimen.app_moon)
         findViewById<ImageView>(R.id.app_moon_lit).setImageBitmap(MoonPainter.litPart(px, t.moon))
         findViewById<View>(R.id.app_moon).contentDescription = getString(R.string.moon_desc, (t.moon.lit * 100).toInt())

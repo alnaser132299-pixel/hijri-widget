@@ -57,6 +57,13 @@
                     android:layout_marginTop="2dp"
                     android:textColor="@color/soft"
                     android:textSize="15sp" />
+                <TextView
+                    android:id="@+id/today_source"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/accent"
+                    android:textSize="13sp" />
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/app_moon"

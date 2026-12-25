@@ -19,6 +19,7 @@ data class Today(
     val place: String,
     val note: String,
     val adjust: Int,
+    val announced: Boolean = false,
 ) {
     companion object {
         private const val WEATHER_TOO_OLD = 6 * 60 * 60 * 1000L
@@ -54,7 +55,8 @@ data class Today(
                 tempText = wx?.let { temp(it.temp, l) } ?: "",
                 place = prefs.weatherPlace,
                 note = note,
-                adjust = h.adjust,
+                adjust = h.steps,
+                announced = h.announced,
             )
         }
     }

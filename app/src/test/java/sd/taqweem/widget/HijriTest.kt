@@ -2,6 +2,7 @@ package sd.taqweem.widget
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.ceil
@@ -67,24 +68,51 @@ class HijriTest {
         assertFalse(Hijri.believable(HDate(1448, 13, 10), day, uq))
     }
 
-    @Test fun correctionMovesTheDate() {
-        val base = uq.toHijri(day)
-        assertEquals(HDate(1448, 7, 12), Hijri.today(day, null, Hijri.Adjust(2, base.monthKey), uq))
-        assertEquals(HDate(1448, 7, 8), Hijri.today(day, null, Hijri.Adjust(-9, base.monthKey), uq))
+    private fun press(day: Long, adj: Hijri.Adjust?, vararg dirs: Int): Hijri.Adjust? =
+        dirs.fold(adj) { a, d -> Hijri.press(day, null, a, d, uq) }
+
+    @Test fun correctionMovesTheDateAndStops() {
+        assertEquals(HDate(1448, 7, 12), Hijri.today(day, null, press(day, null, 1, 1), uq))
+        assertEquals(HDate(1448, 7, 8), Hijri.today(day, null, press(day, null, -1, -1, -1, -1), uq))
+        assertNull(press(day, null, 1, -1))
     }
 
-    @Test fun correctionEndsWithItsMonth() {
-        val adj = Hijri.Adjust(1, uq.toHijri(day).monthKey)
-        val nextMonth = uq.toEpochDay(HDate(1448, 8, 3))
-        assertEquals(HDate(1448, 8, 3), Hijri.today(nextMonth, null, adj, uq))
+    @Test fun pressingMinusOnTheFirstGivesDay30() {
+        // Umm al-Qura (tabular stand-in) gives Sha'ban 29 days; the country's Sha'ban has 30.
+        val firstRamadan = uq.toEpochDay(HDate(1448, 9, 1))
+        val adj = press(firstRamadan, null, -1)
+        assertEquals(HDate(1448, 8, 30), Hijri.today(firstRamadan, null, adj, uq))
+        assertEquals(HDate(1448, 9, 1), Hijri.today(firstRamadan + 1, null, adj, uq))
+        assertEquals(HDate(1448, 9, 2), Hijri.today(firstRamadan + 2, null, adj, uq))
+        // a second press goes on to 29 Sha'ban
+        assertEquals(HDate(1448, 8, 29), Hijri.today(firstRamadan, null, press(firstRamadan, null, -1, -1), uq))
     }
 
-    @Test fun correctionCrossesMonthEnds() {
-        val last = uq.toEpochDay(HDate(1448, 7, 30))
-        val month = HDate(1448, 7, 30).monthKey
-        assertEquals(HDate(1448, 8, 1), Hijri.today(last, null, Hijri.Adjust(1, month), uq))
-        val first = uq.toEpochDay(HDate(1448, 8, 1))
-        assertEquals(HDate(1448, 7, 30), Hijri.today(first, null, Hijri.Adjust(-1, HDate(1448, 8, 1).monthKey), uq))
+    @Test fun pressingPlusOnThe29thGivesDay30() {
+        val d29 = uq.toEpochDay(HDate(1448, 8, 29))
+        val adj = press(d29, null, 1)
+        assertEquals(HDate(1448, 8, 30), Hijri.today(d29, null, adj, uq))
+        assertEquals(HDate(1448, 9, 1), Hijri.today(d29 + 1, null, adj, uq))
+    }
+
+    @Test fun minusOneLastsIntoTheNextMonth() {
+        val midRamadan = uq.toEpochDay(HDate(1448, 9, 15))
+        val adj = press(midRamadan, null, -1)
+        val firstShawwal = uq.toEpochDay(HDate(1448, 10, 1))
+        assertEquals(uq.toHijri(firstShawwal - 1), Hijri.today(firstShawwal, null, adj, uq))
+    }
+
+    @Test fun aSetCorrectionNeverRepeatsOrSkipsADay() {
+        for (dir in listOf(-2, -1, 1, 2)) {
+            val dirs = IntArray(kotlin.math.abs(dir)) { if (dir > 0) 1 else -1 }
+            val adj = press(day, null, *dirs)
+            var prev = Hijri.today(day + 1, null, adj, uq)
+            for (d in day + 2..day + 120) {
+                val cur = Hijri.today(d, null, adj, uq)
+                assertEquals("dir $dir day $d", Hijri.plusDays(prev, 1, uq), cur)
+                prev = cur
+            }
+        }
     }
 
     @Test fun plusDaysKeepsADay30() {

@@ -8,11 +8,14 @@ class Prefs(context: Context) {
     private val p: SharedPreferences = context.applicationContext.getSharedPreferences("hijri_widget", Context.MODE_PRIVATE)
 
     var adjust: Hijri.Adjust?
-        get() = if (!p.contains("adj_month")) null else Hijri.Adjust(p.getInt("adj_days", 0), p.getInt("adj_month", 0))
+        get() = if (!p.contains("adj_steps")) null else Hijri.Adjust(
+            p.getInt("adj_steps", 0), p.getInt("adj_days", 0), p.getLong("adj_anchor", 0),
+            HDate(p.getInt("adj_y", 0), p.getInt("adj_m", 0), p.getInt("adj_d", 0)),
+        )
         set(v) {
             val e = p.edit()
-            if (v == null || v.days == 0) e.remove("adj_days").remove("adj_month")
-            else e.putInt("adj_days", Hijri.clampAdjust(v.days)).putInt("adj_month", v.monthKey)
+            if (v == null) e.remove("adj_steps") else e.putInt("adj_steps", v.steps).putInt("adj_days", v.days)
+                .putLong("adj_anchor", v.anchorDay).putInt("adj_y", v.label.year).putInt("adj_m", v.label.month).putInt("adj_d", v.label.day)
             e.apply()
         }
 
@@ -27,10 +30,10 @@ class Prefs(context: Context) {
             e.apply()
         }
 
-    /** The last day the internet date was asked for, answered or not, so it is asked once a day. */
-    var onlineTriedDay: Long
-        get() = p.getLong("net_tried", Long.MIN_VALUE)
-        set(v) = p.edit().putLong("net_tried", v).apply()
+    /** When the internet date was last asked for and answered. */
+    var onlineAskedAt: Long
+        get() = p.getLong("net_asked", 0)
+        set(v) = p.edit().putLong("net_asked", v).apply()
 
     var city: String
         get() = p.getString("city", null)?.takeIf { it.isNotBlank() } ?: DEFAULT_CITY

@@ -83,7 +83,7 @@ object WidgetRenderer {
         v.setBoolean(R.id.btn_plus, "setEnabled", t.adjust < Hijri.MAX_ADJUST)
         if (look == Look.LARGE) {
             v.setTextViewText(R.id.adj_value, adjustText(t.adjust))
-            v.setContentDescription(R.id.adj_value, c.resources.getQuantityString(R.plurals.adjust_desc, kotlin.math.abs(t.adjust), t.adjust))
+            v.setContentDescription(R.id.adj_value, c.resources.getQuantityString(R.plurals.adjust_desc, kotlin.math.abs(t.adjust), kotlin.math.abs(t.adjust)) + if (t.adjust < 0) " " + c.getString(R.string.backward) else if (t.adjust > 0) " " + c.getString(R.string.forward) else "")
             v.setOnClickPendingIntent(R.id.btn_refresh, action(c, ActionReceiver.ACTION_REFRESH, 3))
         }
         return v
