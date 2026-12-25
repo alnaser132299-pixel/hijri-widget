@@ -23,7 +23,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
             runCatching {
                 val net = AlAdhan.hijriFor(date.year, date.monthValue, date.dayOfMonth)
                 prefs.onlineAskedAt = now
-                if (Hijri.believable(net, today, UmmAlQura)) prefs.online = Hijri.Online(net, today)
+                if (Hijri.believable(net, today, UmmAlQura)) HijriState.newAnnouncement(c, Hijri.Online(net, today))
             }.onFailure { /* the date by Umm al-Qura stands in */ }
         }
 

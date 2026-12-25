@@ -14,6 +14,7 @@ class Prefs(context: Context) {
         )
         set(v) {
             val e = p.edit()
+            e.remove("adj_month") // from a test build
             if (v == null) e.remove("adj_steps") else e.putInt("adj_steps", v.steps).putInt("adj_days", v.days)
                 .putLong("adj_anchor", v.anchorDay).putInt("adj_y", v.label.year).putInt("adj_m", v.label.month).putInt("adj_d", v.label.day)
             e.apply()
@@ -29,6 +30,11 @@ class Prefs(context: Context) {
                 .putInt("net_d", v.date.day).putLong("net_day", v.fetchedDay)
             e.apply()
         }
+
+    /** A month the announcement gave 30 days, so stepping back from its next month lands on day 30. */
+    var known30: Int?
+        get() = if (p.contains("known30")) p.getInt("known30", 0) else null
+        set(v) = (if (v == null) p.edit().remove("known30") else p.edit().putInt("known30", v)).apply()
 
     /** When the internet date was last asked for and answered. */
     var onlineAskedAt: Long

@@ -115,6 +115,56 @@ class HijriTest {
         }
     }
 
+    /** A Saudi announcement that gives Sha'ban 30 days where Umm al-Qura (the stand-in) gives 29. */
+    private val sha1 = uq.toEpochDay(HDate(1448, 8, 1))
+    private fun saudi(d: Long): HDate = (d - sha1).toInt().let { n ->
+        if (n < 30) HDate(1448, 8, n + 1) else HDate(1448, 9, n - 29)
+    }
+
+    /** The phone as it runs: each day the announcement arrives (as HijriState.newAnnouncement saves it), then the date is shown. */
+    private class Phone(val uq: HijriConverter) {
+        var online: Hijri.Online? = null
+        var adj: Hijri.Adjust? = null
+        var known30: Int? = null
+        fun announce(d: Long, h: HDate) {
+            if (h.day == 30) known30 = h.monthKey
+            adj = Hijri.rebase(d, Hijri.Online(h, d), adj, uq)
+            online = Hijri.Online(h, d)
+        }
+        fun press(d: Long, dir: Int) { adj = Hijri.press(d, online, adj, dir, uq, known30) }
+        fun show(d: Long) = Hijri.today(d, online, adj, uq, known30)
+    }
+
+    @Test fun lateAnnouncementDoesNotPushTheDateBack() {
+        val p = Phone(uq)
+        val d30 = sha1 + 29 // Saudi: 30 Sha'ban; Umm al-Qura: 1 Ramadan
+        for (d in sha1 until d30) p.announce(d, saudi(d))
+        assertEquals(HDate(1448, 9, 1), p.show(d30)) // before today's announcement
+        p.press(d30, -1)
+        assertEquals(HDate(1448, 8, 30), p.show(d30))
+        p.announce(d30, saudi(d30))
+        assertEquals(HDate(1448, 8, 30), p.show(d30))
+        p.announce(d30 + 1, saudi(d30 + 1))
+        assertEquals(HDate(1448, 9, 1), p.show(d30 + 1))
+        p.announce(d30 + 2, saudi(d30 + 2))
+        assertEquals(HDate(1448, 9, 2), p.show(d30 + 2))
+    }
+
+    @Test fun oneDayBehindTheAnnouncementKeepsItsDay30() {
+        val p = Phone(uq)
+        val mid = sha1 + 14
+        for (d in sha1..mid) p.announce(d, saudi(d))
+        p.press(mid, -1)
+        var prev = p.show(mid)
+        for (d in mid + 1..sha1 + 40) {
+            p.announce(d, saudi(d))
+            val cur = p.show(d)
+            val expected = if (prev.day == 29 && prev.month == 8) HDate(1448, 8, 30) else Hijri.plusDays(prev, 1, uq, p.known30)
+            assertEquals("day ${d - sha1}", expected, cur)
+            prev = cur
+        }
+    }
+
     @Test fun plusDaysKeepsADay30() {
         assertEquals(HDate(1448, 9, 1), Hijri.plusDays(HDate(1448, 8, 30), 1, uq))
         assertEquals(HDate(1448, 8, 29), Hijri.plusDays(HDate(1448, 8, 30), -1, uq))

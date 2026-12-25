@@ -43,7 +43,7 @@ data class Today(
                 wx != null -> ""
                 prefs.cityMissing && !prefs.useLocation -> c.getString(R.string.city_not_found_short)
                 prefs.lastError.isNotEmpty() -> c.getString(R.string.weather_unavailable)
-                else -> "…"
+                else -> c.getString(R.string.weather_loading)
             }
             return Today(
                 hijri = h.shown,
@@ -55,7 +55,7 @@ data class Today(
                 tempText = wx?.let { temp(it.temp, l) } ?: "",
                 place = prefs.weatherPlace,
                 note = note,
-                adjust = h.steps,
+                adjust = h.offset,
                 announced = h.announced,
             )
         }

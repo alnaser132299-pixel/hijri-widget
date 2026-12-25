@@ -32,7 +32,8 @@ object Hijri {
     fun valid(h: HDate) = h.year in 1400..1600 && h.month in 1..12 && h.day in 1..30
 
     /** Days in a month by Umm al-Qura (29 or 30). */
-    fun monthLength(year: Int, month: Int, conv: HijriConverter): Int {
+    fun monthLength(year: Int, month: Int, conv: HijriConverter, known30: Int? = null): Int {
+        if (known30 == year * 12 + (month - 1)) return 30
         val start = conv.toEpochDay(HDate(year, month, 1))
         val next = if (month == 12) HDate(year + 1, 1, 1) else HDate(year, month + 1, 1)
         return (conv.toEpochDay(next) - start).toInt().coerceIn(29, 30)
@@ -42,18 +43,18 @@ object Hijri {
      * Moves a date by whole days. A day 30 that Umm al-Qura doesn't have is kept as it is,
      * because the date by sighting can have it.
      */
-    fun plusDays(h: HDate, n: Int, conv: HijriConverter): HDate {
+    fun plusDays(h: HDate, n: Int, conv: HijriConverter, known30: Int? = null): HDate {
         var d = h
         repeat(kotlin.math.abs(n)) {
             d = if (n > 0) {
-                val len = maxOf(monthLength(d.year, d.month, conv), d.day)
+                val len = maxOf(monthLength(d.year, d.month, conv, known30), d.day)
                 if (d.day < len) d.copy(day = d.day + 1)
                 else if (d.month == 12) HDate(d.year + 1, 1, 1) else HDate(d.year, d.month + 1, 1)
             } else {
                 if (d.day > 1) d.copy(day = d.day - 1)
                 else {
                     val (y, m) = if (d.month == 1) d.year - 1 to 12 else d.year to d.month - 1
-                    HDate(y, m, monthLength(y, m, conv))
+                    HDate(y, m, monthLength(y, m, conv, known30))
                 }
             }
         }
@@ -107,23 +108,39 @@ object Hijri {
     /** Where a date sits in days; a day 30 the calendar lacks sits on its day 29. */
     private fun position(h: HDate, conv: HijriConverter): Long = conv.toEpochDay(h.copy(day = minOf(h.day, 29)))
 
-    /** The correction after one more press, or null when it comes back to none. Unchanged when at the limit. */
-    fun press(today: Long, online: Online?, current: Adjust?, dir: Int, conv: HijriConverter): Adjust? {
-        val steps = (current?.steps ?: 0) + dir
-        if (kotlin.math.abs(steps) > MAX_ADJUST) return current
-        if (steps == 0) return null
-        val b = base(today, online, conv)
-        val label = step(today(today, online, current, conv), dir)
-        val days = (position(label, conv) - position(b, conv)).toInt()
-        return Adjust(steps, days, today, label)
+    /** The correction in force today, in days: what was pressed on its own day, the day offset after it. */
+    fun offsetToday(today: Long, adjust: Adjust?): Int = when {
+        adjust == null -> 0
+        adjust.anchorDay == today -> adjust.steps
+        else -> adjust.days
     }
 
-    /** Today's Hijri date with the person's own correction. */
-    fun today(today: Long, online: Online?, adjust: Adjust?, conv: HijriConverter): HDate {
+    /** The correction after one more press, or null when it comes back to none. Unchanged when at the limit. */
+    fun press(today: Long, online: Online?, current: Adjust?, dir: Int, conv: HijriConverter, known30: Int? = null): Adjust? {
+        val steps = offsetToday(today, current) + dir
+        if (kotlin.math.abs(steps) > MAX_ADJUST) return current
+        if (steps == 0) return null
+        val label = step(today(today, online, current, conv, known30), dir)
+        return Adjust(steps, (position(label, conv) - position(base(today, online, conv), conv)).toInt(), today, label)
+    }
+
+    /**
+     * An announcement that arrives on the day the person pressed: the date they chose stays, and its day
+     * offset is measured again against the announced date, so the days after follow the announcement.
+     * On any other day the correction keeps its offset.
+     */
+    fun rebase(today: Long, newOnline: Online?, adjust: Adjust?, conv: HijriConverter): Adjust? {
+        if (adjust == null || adjust.anchorDay != today) return adjust
+        val days = (position(adjust.label, conv) - position(base(today, newOnline, conv), conv)).toInt()
+        return adjust.copy(days = days.coerceIn(-(MAX_ADJUST + 1), MAX_ADJUST + 1))
+    }
+
+    /** Today's Hijri date with the person's own correction. [known30] is a month the announcement gave 30 days. */
+    fun today(today: Long, online: Online?, adjust: Adjust?, conv: HijriConverter, known30: Int? = null): HDate {
         val b = base(today, online, conv)
         if (adjust == null) return b
         if (adjust.anchorDay == today && valid(adjust.label)) return adjust.label
-        return plusDays(b, adjust.days.coerceIn(-3, 3), conv)
+        return plusDays(b, adjust.days.coerceIn(-3, 3), conv, known30)
     }
 
     fun monthName(h: HDate) = MONTHS[(h.month - 1).coerceIn(0, 11)]
