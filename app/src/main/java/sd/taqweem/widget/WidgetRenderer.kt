@@ -86,7 +86,6 @@ object WidgetRenderer {
                 // The wide size has no room for the word "after" beside the time.
                 v.setViewVisibility(R.id.prayer_in, if (look == Look.WIDE) View.GONE else View.VISIBLE)
                 v.setViewVisibility(R.id.prayer_left, View.VISIBLE)
-                v.setContentDescription(R.id.prayer_left, c.getString(R.string.prayer_left_desc))
                 v.setChronometer(R.id.prayer_left, SystemClock.elapsedRealtime() + (at - System.currentTimeMillis()), null, true)
                 v.setChronometerCountDown(R.id.prayer_left, true)
             } else {

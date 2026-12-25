@@ -83,6 +83,20 @@ class PrayerTimesTest {
         assertEquals(0 to 30, PrayerTimes.clock(n.atMinute, true))
     }
 
+    @Test fun shortSummerNightKeepsFajr() {
+        // London in June (MWL): the middle-of-night rule puts yesterday's Isha and today's Fajr on the same minute.
+        val y = PrayerTimes.compute(2026, 6, 20, 51.5074, -0.1278, 1.0, PrayerMethod.MWL)!!
+        val t = PrayerTimes.compute(2026, 6, 21, 51.5074, -0.1278, 1.0, PrayerMethod.MWL)!!
+        val n = PrayerTimes.compute(2026, 6, 22, 51.5074, -0.1278, 1.0, PrayerMethod.MWL)!!
+        val seen = mutableListOf<Prayer>()
+        for (minute in 0 until 24 * 60) {
+            val p = PrayerTimes.next(y, t, n, minute.toDouble()).prayer
+            if (seen.lastOrNull() != p) seen += p
+        }
+        assertTrue(seen.toString(), seen.containsAll(Prayer.values().toList()))
+        assertEquals(Prayer.FAJR, PrayerTimes.next(y, t, n, 10.0).prayer)
+    }
+
     @Test fun todaysIshaAfterMidnightCountsForward() {
         val t = DayTimes(240.0, 300.0, 800.0, 1000.0, 1300.0, 1470.0)
         val n = PrayerTimes.next(t, t, t, 1350.0) // 22:30
