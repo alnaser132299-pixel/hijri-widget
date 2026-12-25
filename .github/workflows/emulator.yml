@@ -1,0 +1,83 @@
+name: Emulator check (no release)
+
+# By hand only: the same emulator tests and widget pictures as before a release, with nothing published.
+# Actions -> Emulator check -> Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build the app and its emulator tests
+        run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
+      - name: Widget layouts, Umm al-Qura and startup time on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            gradle connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true --no-daemon
+            mkdir -p pictures && adb pull /sdcard/Android/data/sd.taqweem.widget/files/widget-pictures pictures/ || true
+            adb shell am force-stop sd.taqweem.widget; for i in 1 2 3 4 5; do adb shell am start -W -S -n sd.taqweem.widget/.MainActivity | grep -E "TotalTime" | tee -a startup.txt; sleep 2; done
+      - name: Summary
+        if: always()
+        run: |
+          echo "### Startup on the emulator (ms; compare releases, not phones)" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/- /' startup.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "- no result" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: widget-pictures
+          path: |
+            pictures/
+            startup.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Only this small job can write to the repository, and it runs nothing from the build.
+  pictures:
+    needs: emulator
+    if: always() && needs.emulator.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: widget-pictures
+          path: out
+      - name: Keep the pictures on the "pictures" branch (made-up data only)
+        run: |
+          cd out && git init -q && git checkout -q -b pictures
+          git add -A && git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Widget pictures for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures
