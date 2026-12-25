@@ -19,7 +19,7 @@ data class Today(
     val place: String,
     val note: String,
     val adjust: Int,
-    val announced: Boolean = false,
+    val source: Hijri.Source = Hijri.Source.UMM_AL_QURA,
 ) {
     companion object {
         private const val WEATHER_TOO_OLD = 6 * 60 * 60 * 1000L
@@ -56,7 +56,7 @@ data class Today(
                 place = prefs.weatherPlace,
                 note = note,
                 adjust = h.offset,
-                announced = h.announced,
+                source = h.source,
             )
         }
     }

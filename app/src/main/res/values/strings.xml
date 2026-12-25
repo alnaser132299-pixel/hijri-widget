@@ -32,6 +32,7 @@
     <string name="notify_denied">لم تُمنح صلاحية الإشعارات، فلن يظهر التاريخ على شاشة القفل.</string>
     <string name="credits">مصادر البيانات: التاريخ الهجري من AlAdhan حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من Open-Meteo (CC BY 4.0). لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
     <string name="source_announced">حسب إعلان رؤية الهلال</string>
+    <string name="source_counted">محسوب من آخر إعلان (بدون إنترنت)</string>
     <string name="source_ummalqura">حسب تقويم أم القرى (بدون إنترنت)</string>
     <string name="source_adjusted">مع تصحيحك اليدوي</string>
     <string name="backward">للخلف</string>

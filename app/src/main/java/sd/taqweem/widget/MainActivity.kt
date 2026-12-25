@@ -71,7 +71,8 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.today_source).setText(
             when {
                 t.adjust != 0 -> R.string.source_adjusted
-                t.announced -> R.string.source_announced
+                t.source == Hijri.Source.ANNOUNCED -> R.string.source_announced
+                t.source == Hijri.Source.COUNTED -> R.string.source_counted
                 else -> R.string.source_ummalqura
             },
         )

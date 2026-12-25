@@ -6,7 +6,7 @@ import java.time.ZoneId
 
 /** Today's Hijri date as the widget shows it, and the correction buttons' state. */
 object HijriState {
-    data class Now(val shown: HDate, val offset: Int, val announced: Boolean)
+    data class Now(val shown: HDate, val offset: Int, val source: Hijri.Source)
 
     fun today() = LocalDate.now(ZoneId.systemDefault()).toEpochDay()
 
@@ -17,7 +17,7 @@ object HijriState {
         val adj = prefs.adjust
         return Now(
             Hijri.today(day, online, adj, UmmAlQura, prefs.known),
-            Hijri.offsetToday(day, adj), Hijri.usesOnline(day, online, UmmAlQura, prefs.known),
+            Hijri.offsetToday(day, adj), Hijri.source(day, online, UmmAlQura, prefs.known),
         )
     }
 

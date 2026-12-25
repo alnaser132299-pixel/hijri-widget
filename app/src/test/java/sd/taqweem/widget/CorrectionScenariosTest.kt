@@ -4,8 +4,9 @@ import org.junit.Test
 
 /**
  * The person's correction around month starts, against an announcement that gives Sha'ban 30 days where
- * Umm al-Qura gives 29. Three cases are left out because no phone can know them: offline on the day the month
- * turns, and one day ahead on the day before a 30-day month is announced. Those show one wrong day, then recover.
+ * Umm al-Qura gives 29. Left out because no phone can know them: being offline when a month turns, and being
+ * k days ahead of the announcement, which shows the wrong date on the k days before a 30-day month is announced.
+ * Both recover once the next announcement arrives.
  */
 class CorrectionScenariosTest {
     private val uq = Tabular
@@ -95,6 +96,21 @@ class CorrectionScenariosTest {
         val b = Hijri.Online(HDate(1448, 8, 1), 101)
         assertEquals(mapOf(HDate(1448, 7, 1).monthKey to 29), Hijri.learn(a, b, emptyMap()))
         assertEquals(mapOf(HDate(1448, 7, 1).monthKey to 30), Hijri.learn(null, Hijri.Online(HDate(1448, 7, 30), 5), emptyMap()))
-        assertEquals(emptyMap<Int, Int>(), Hijri.learn(Hijri.Online(HDate(1448, 7, 29), 99), b, emptyMap())) // a day was missed
+        // a day missed in between: 28 Rajab, then 1 Sha'ban two days later, still means Rajab had 29
+        assertEquals(mapOf(HDate(1448, 7, 1).monthKey to 29), Hijri.learn(Hijri.Online(HDate(1448, 7, 28), 99), b, emptyMap()))
+        // a reading of 30 corrected later the same day by 1 of the next month
+        val wrong = Hijri.learn(null, Hijri.Online(HDate(1448, 7, 30), 101), emptyMap())
+        assertEquals(mapOf(HDate(1448, 7, 1).monthKey to 29), Hijri.learn(Hijri.Online(HDate(1448, 7, 30), 101), b, wrong))
+        // an impossible length teaches nothing
+        assertEquals(emptyMap<Int, Int>(), Hijri.learn(Hijri.Online(HDate(1448, 7, 20), 99), b, emptyMap()))
+    }
+
+    @Test fun sourceOfTheDate() {
+        val o = Hijri.Online(HDate(1448, 7, 10), 1000)
+        assertEquals(Hijri.Source.ANNOUNCED, Hijri.source(1000, o, uq))
+        assertEquals(Hijri.Source.ANNOUNCED, Hijri.source(1001, o, uq))
+        assertEquals(Hijri.Source.COUNTED, Hijri.source(1005, o, uq))
+        assertEquals(Hijri.Source.UMM_AL_QURA, Hijri.source(1100, o, uq))
+        assertEquals(Hijri.Source.UMM_AL_QURA, Hijri.source(1000, null, uq))
     }
 }

@@ -81,21 +81,28 @@ object Hijri {
     }
 
     /**
-     * What a new announcement teaches about month lengths: a day 30 means a 30-day month; a day 1 the day
-     * after a day 29 or 30 means the month before had that many days. Only the last few months are kept.
+     * What a new announcement teaches about month lengths: a day 30 means a 30-day month, and readings in
+     * neighbouring months give the earlier month's length. Only the last few months are kept.
      */
     fun learn(previous: Online?, next: Online, known: Map<Int, Int>): Map<Int, Int> {
         val m = known.toMutableMap()
         if (next.date.day == 30) m[next.date.monthKey] = 30
-        if (previous != null && next.date.day == 1 && next.fetchedDay - previous.fetchedDay == 1L && previous.date.day >= 29 &&
-            previous.date.monthKey == next.date.monthKey - 1
-        ) m[previous.date.monthKey] = previous.date.day
+        // Readings in two neighbouring months tell the first one's length, even with days missed between them.
+        if (previous != null && next.date.monthKey == previous.date.monthKey + 1) {
+            val len = previous.date.day + (next.fetchedDay - previous.fetchedDay) - next.date.day
+            if (len in 29..30) m[previous.date.monthKey] = len.toInt()
+        }
         return m.filterKeys { it >= next.date.monthKey - 3 }
     }
 
-    /** Whether today's date comes from the announcement (otherwise from Umm al-Qura). */
-    fun usesOnline(today: Long, online: Online?, conv: HijriConverter, known: Map<Int, Int> = emptyMap()): Boolean =
-        fromAnnouncement(today, online, conv, known) != null
+    enum class Source { ANNOUNCED, COUNTED, UMM_AL_QURA }
+
+    /** Where today's date comes from: today's or yesterday's announcement, counted on from an older one, or Umm al-Qura. */
+    fun source(today: Long, online: Online?, conv: HijriConverter, known: Map<Int, Int> = emptyMap()): Source = when {
+        fromAnnouncement(today, online, conv, known) == null -> Source.UMM_AL_QURA
+        today - online!!.fetchedDay <= 1 -> Source.ANNOUNCED
+        else -> Source.COUNTED
+    }
 
     /** Today's date before the person's correction. */
     fun base(today: Long, online: Online?, conv: HijriConverter, known: Map<Int, Int> = emptyMap()) = calendarAt(today, online, conv, known)
