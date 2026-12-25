@@ -52,6 +52,7 @@ class WidgetPicturesTest {
         val out = File(app.getExternalFilesDir(null), "widget-pictures").apply { mkdirs() }
         val d = app.resources.displayMetrics.density
         var n = 0
+        val tooTall = mutableListOf<String>()
         for (night in listOf(false, true)) for ((look, size) in sizes) for (wx in listOf(true, false)) {
             val c = themed(night)
             val t = sample(wx, if (look == Look.LARGE) 0.62 else 0.28, look != Look.WIDE)
@@ -62,7 +63,7 @@ class WidgetPicturesTest {
             val h = (size.second * d).toInt()
             // Nothing may be cut off: the content's own height must fit in the widget.
             view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            assertTrue("$look at ${size.first}x${size.second}dp needs ${view.measuredHeight / d}dp", view.measuredHeight <= h)
+            if (view.measuredHeight > h) tooTall += "$look ${if (night) "dark" else "light"} wx=$wx at ${size.first}x${size.second}dp needs ${view.measuredHeight / d}dp"
             view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             view.layout(0, 0, w, h)
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -72,6 +73,7 @@ class WidgetPicturesTest {
             n++
         }
         assertTrue(n == 24)
+        assertTrue("Cut off: " + tooTall.joinToString("; "), tooTall.isEmpty())
     }
 
     @Test fun moonPicturesForEveryPhase() {
