@@ -69,7 +69,8 @@ data class Today(
 
         /** "بدر · ٩٨٪ · الشروق ٦:١٤ · الغروب ٥:٢٧", worked out on the phone. */
         fun info(c: Context, prefs: Prefs, now: Long, moon: MoonPhase, l: ULocale): String {
-            val parts = mutableListOf("${moon.name} ${num((moon.lit * 100).toInt(), l)}٪")
+            // Each label is kept on the same line as its value.
+            val parts = mutableListOf("${moon.name}\u00A0${num((moon.lit * 100).toInt(), l)}٪")
             val place = prefs.lastPlace
             if (place != null) {
                 val zone = java.time.ZoneId.systemDefault()
@@ -77,8 +78,8 @@ data class Today(
                 val off = zone.rules.getOffset(d.atTime(12, 0).atZone(zone).toInstant()).totalSeconds / 3600.0
                 // Sunrise and sunset don't depend on the prayer method.
                 PrayerTimes.compute(d.year, d.monthValue, d.dayOfMonth, place.lat, place.lon, off, PrayerMethod.EGYPT)?.let {
-                    parts += "${c.getString(R.string.sunrise)} ${clockText(c, it.sunrise, l)}"
-                    parts += "${c.getString(R.string.sunset)} ${clockText(c, it.maghrib, l)}"
+                    parts += "${c.getString(R.string.sunrise)}\u00A0${clockText(c, it.sunrise, l)}"
+                    parts += "${c.getString(R.string.sunset)}\u00A0${clockText(c, it.maghrib, l)}"
                 }
             }
             return parts.joinToString("  ·  ")

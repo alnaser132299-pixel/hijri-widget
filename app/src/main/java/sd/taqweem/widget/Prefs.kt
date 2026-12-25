@@ -59,7 +59,9 @@ class Prefs(context: Context) {
 
     var cityMissing: Boolean
         get() = p.getBoolean("city_missing", false) && p.getString("city_place_q", null) == city
-        set(v) = p.edit().putBoolean("city_missing", v).putString("city_place_q", city).apply()
+        // A city that wasn't found has no place: the last city's place must not count as this one's.
+        set(v) = p.edit().putBoolean("city_missing", v).putString("city_place_q", city)
+            .apply { if (v) remove("city_place_name").remove("city_place_lat").remove("city_place_lon") }.apply()
 
     var useLocation: Boolean
         get() = p.getBoolean("use_location", false)
