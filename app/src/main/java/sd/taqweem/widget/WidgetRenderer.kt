@@ -68,14 +68,15 @@ object WidgetRenderer {
         if (wx != null) {
             v.setViewVisibility(R.id.wx_icon, View.VISIBLE)
             v.setImageViewResource(R.id.wx_icon, skyIcon(wx.sky, wx.night))
-            val range = if (look == Look.LARGE && wx.high != null && wx.low != null)
-                "   ↑${Today.temp(wx.high)} ↓${Today.temp(wx.low)}" else ""
-            v.setTextViewText(R.id.wx_text, "${t.tempText}  ${wx.sky.words}$range")
+            v.setTextViewText(R.id.wx_text, "${t.tempText}  ${wx.sky.words}")
         } else {
             v.setViewVisibility(R.id.wx_icon, View.GONE)
             v.setTextViewText(R.id.wx_text, t.note)
         }
-        v.setTextViewText(R.id.wx_place, if (wx != null) t.place else "")
+        // The large size adds today's high and low beside the place name.
+        val range = if (look == Look.LARGE && wx?.high != null && wx.low != null)
+            "↑${Today.temp(wx.high)} ↓${Today.temp(wx.low)}" else ""
+        v.setTextViewText(R.id.wx_place, if (wx != null) listOf(range, t.place).filter { it.isNotBlank() }.joinToString("  ·  ") else "")
 
         v.setOnClickPendingIntent(R.id.btn_minus, action(c, ActionReceiver.ACTION_MINUS, 1))
         v.setOnClickPendingIntent(R.id.btn_plus, action(c, ActionReceiver.ACTION_PLUS, 2))

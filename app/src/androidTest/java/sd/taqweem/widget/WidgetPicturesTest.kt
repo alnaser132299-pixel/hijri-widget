@@ -59,6 +59,8 @@ class WidgetPicturesTest {
             val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
             val parent = FrameLayout(c)
             val view = WidgetRenderer.build(app, look, t, moon).apply(c, parent)
+            // A clock only ticks once a launcher shows it; the picture gets a fixed time instead.
+            view.findViewById<android.widget.TextClock>(R.id.clock)?.text = "4:53"
             val w = (size.first * d).toInt()
             val h = (size.second * d).toInt()
             // Nothing may be cut off: the content's own height must fit in the widget.

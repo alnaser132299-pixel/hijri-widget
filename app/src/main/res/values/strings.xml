@@ -10,6 +10,7 @@
 
     <string name="today">اليوم</string>
     <string name="adjust_title">تصحيح التاريخ الهجري</string>
+    <string name="adjust_short">تصحيح الهجري</string>
     <string name="adjust_hint">يُقرأ التاريخ من الإنترنت عدة مرات في اليوم حسب إعلان رؤية الهلال في السعودية، ويُحسب بتقويم أم القرى عند انقطاع الإنترنت. إذا أُعلنت بداية الشهر في بلدك بيوم مختلف، صحّحه هنا أو من أزرار الأداة. يبقى التصحيح محفوظاً حتى تعيده إلى الصفر.</string>
     <string name="weather_title">الطقس</string>
     <string name="use_location">استخدام موقع الهاتف</string>

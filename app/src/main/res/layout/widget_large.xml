@@ -149,7 +149,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:ellipsize="end"
-            android:text="@string/adjust_title"
+            android:text="@string/adjust_short"
             android:textColor="@color/soft"
             android:textSize="13sp" />
             <ImageButton
