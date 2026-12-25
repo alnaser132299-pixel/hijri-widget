@@ -67,8 +67,10 @@ class WidgetPicturesTest {
             val w = (size.first * d).toInt()
             val h = (size.second * d).toInt()
             // Nothing may be cut off: the content's own height must fit in the widget.
+            // The content's own height (the pattern image only fills whatever room there is).
             view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            if (view.measuredHeight > h) tooTall += "$look ${if (night) "dark" else "light"} wx=$wx at ${size.first}x${size.second}dp needs ${view.measuredHeight / d}dp"
+            val needed = view.findViewById<View>(R.id.content).measuredHeight
+            if (needed > h) tooTall += "$look ${if (night) "dark" else "light"} wx=$wx at ${size.first}x${size.second}dp needs ${needed / d}dp"
             view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             view.layout(0, 0, w, h)
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -105,8 +107,10 @@ class WidgetPicturesTest {
                 view.findViewById<android.widget.TextClock>(R.id.clock)?.text = "4:53"
                 val w = (size.first * d).toInt()
                 val h = (size.second * d).toInt()
-                view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-                if (view.measuredHeight > h) tooTall += "$look $theme ${if (night) "dark" else "light"} at ${size.first}x${size.second}dp needs ${view.measuredHeight / d}dp"
+                // The content's own height (the pattern image only fills whatever room there is).
+            view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            val needed = view.findViewById<View>(R.id.content).measuredHeight
+                if (needed > h) tooTall += "$look $theme ${if (night) "dark" else "light"} at ${size.first}x${size.second}dp needs ${needed / d}dp"
                 view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
                 view.layout(0, 0, w, h)
                 val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
