@@ -121,16 +121,30 @@ object PrayerTimes {
         return DayTimes(min(t[0]), min(t[1]), min(t[2]), min(t[3]), maghrib, isha)
     }
 
-    data class Next(val prayer: Prayer, val atMinute: Double, val tomorrow: Boolean)
+    /** [atMinute] counts from midnight of the day [dayOffset] days from today; it can pass 1440 when a prayer falls after midnight. */
+    data class Next(val prayer: Prayer, val atMinute: Double, val dayOffset: Int) {
+        val tomorrow get() = dayOffset > 0
+        /** Minutes from today's midnight. */
+        val fromToday get() = atMinute + dayOffset * 1440
+    }
 
     /** The minute a prayer is shown as starting: its time rounded up. */
     fun startMinute(m: Double) = kotlin.math.ceil(m - 1e-9)
 
-    /** The next prayer after [nowMinute] (minutes after local midnight) by its shown minute; after Isha, tomorrow's Fajr. */
-    fun next(today: DayTimes, tomorrow: DayTimes, nowMinute: Double): Next {
-        for (p in Prayer.values()) if (startMinute(today.of(p)) > nowMinute) return Next(p, startMinute(today.of(p)), false)
-        return Next(Prayer.FAJR, startMinute(tomorrow.fajr), true)
+    /**
+     * The next prayer after [nowMinute] (minutes after today's midnight), by its shown minute. Yesterday's
+     * prayers that fall after midnight (Isha in a northern summer) count, and after today's Isha comes tomorrow's Fajr.
+     */
+    fun next(yesterday: DayTimes?, today: DayTimes, tomorrow: DayTimes, nowMinute: Double): Next {
+        val candidates = buildList {
+            if (yesterday != null) for (p in Prayer.values()) add(Next(p, startMinute(yesterday.of(p)), -1))
+            for (p in Prayer.values()) add(Next(p, startMinute(today.of(p)), 0))
+            for (p in Prayer.values()) add(Next(p, startMinute(tomorrow.of(p)), 1))
+        }
+        return candidates.filter { it.fromToday > nowMinute }.minByOrNull { it.fromToday } ?: candidates.last()
     }
+
+    fun next(today: DayTimes, tomorrow: DayTimes, nowMinute: Double) = next(null, today, tomorrow, nowMinute)
 
     /** Minutes after midnight as a clock time, rounded up to the minute (a prayer starts at or after it). */
     fun clock(minutes: Double, h24: Boolean): Pair<Int, Int> {

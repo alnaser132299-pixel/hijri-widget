@@ -55,6 +55,7 @@
     <string name="exact_button">السماح بالمنبّهات الدقيقة</string>
     <string name="prayer_in">بعد</string>
     <string name="prayer_no_place">حدّد المدينة لمواقيت الصلاة</string>
+    <string name="prayer_none_here">لا مواقيت صلاة لهذا الموقع اليوم</string>
     <string name="prayer_left_desc">الوقت الباقي على الصلاة</string>
     <string name="white_channel">تذكير الأيام البيض</string>
     <string name="white_title">الأيام البيض تبدأ غداً</string>
@@ -65,7 +66,7 @@
     <string name="prayer_method_label">طريقة الحساب</string>
     <string name="asr_hanafi">العصر على المذهب الحنفي</string>
     <string name="occasions_switch">المناسبات الإسلامية</string>
-    <string name="occasions_hint">عدّاد لرمضان والعيدين ويوم عرفة، ويظهر في الحجمين العريض والكبير.</string>
+    <string name="occasions_hint">عدّاد لرمضان والعيدين ويوم عرفة في الحجم الكبير، وفي العريض إذا كانت مواقيت الصلاة مطفأة.</string>
     <string name="white_switch">تذكير بالأيام البيض</string>
     <string name="white_hint">إشعار مساء اليوم الثاني عشر من كل شهر هجري، ما عدا رمضان وذي الحجة.</string>
     <string name="theme_title">مظهر الأداة</string>

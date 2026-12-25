@@ -47,15 +47,14 @@ data class Today(
                 val off = zone.rules.getOffset(d.atTime(12, 0).atZone(zone).toInstant()).totalSeconds / 3600.0
                 return PrayerTimes.compute(d.year, d.monthValue, d.dayOfMonth, place.lat, place.lon, off, prefs.prayerMethod, if (prefs.asrHanafi) 2 else 1)
             }
-            val t0 = times(today) ?: return null to null
-            val t1 = times(today.plusDays(1)) ?: return null to null
+            val t0 = times(today) ?: return c.getString(R.string.prayer_none_here) to null
+            val t1 = times(today.plusDays(1)) ?: return c.getString(R.string.prayer_none_here) to null
             // Wall-clock minutes, so a day with a daylight-saving change still lines up.
             val local = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalTime()
-            val n = PrayerTimes.next(t0, t1, local.toSecondOfDay() / 60.0)
-            val day = if (n.tomorrow) today.plusDays(1) else today
+            val n = PrayerTimes.next(times(today.minusDays(1)), t0, t1, local.toSecondOfDay() / 60.0)
             val (hh, mm) = PrayerTimes.clock(n.atMinute, android.text.format.DateFormat.is24HourFormat(c))
-            val start = n.atMinute.toLong().coerceIn(0, 24 * 60 - 1)
-            val at = day.atTime(java.time.LocalTime.of((start / 60).toInt(), (start % 60).toInt())).atZone(zone).toInstant().toEpochMilli()
+            // From that day's midnight, so a prayer after midnight lands on the right day.
+            val at = today.plusDays(n.dayOffset.toLong()).atStartOfDay().plusMinutes(n.atMinute.toLong()).atZone(zone).toInstant().toEpochMilli()
             return "${n.prayer.words} ${num(hh, l)}:${num(mm, l).padStart(2, num(0, l)[0])}" to at
         }
 

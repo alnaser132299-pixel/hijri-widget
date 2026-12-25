@@ -73,6 +73,24 @@ class PrayerTimesTest {
         assertFalse(PrayerTimes.next(t, tomorrow, 1000.0).tomorrow)
     }
 
+    @Test fun yesterdaysIshaAfterMidnightIsStillNext() {
+        val yesterday = DayTimes(240.0, 300.0, 800.0, 1000.0, 1300.0, 1470.0) // Isha at 00:30 next day
+        val today = yesterday.copy()
+        val n = PrayerTimes.next(yesterday, today, today, 10.0)
+        assertEquals(Prayer.ISHA, n.prayer)
+        assertEquals(-1, n.dayOffset)
+        assertEquals(30.0, n.fromToday, 0.0)
+        assertEquals(0 to 30, PrayerTimes.clock(n.atMinute, true))
+    }
+
+    @Test fun todaysIshaAfterMidnightCountsForward() {
+        val t = DayTimes(240.0, 300.0, 800.0, 1000.0, 1300.0, 1470.0)
+        val n = PrayerTimes.next(t, t, t, 1350.0) // 22:30
+        assertEquals(Prayer.ISHA, n.prayer)
+        assertEquals(0, n.dayOffset)
+        assertEquals(1470.0, n.fromToday, 0.0)
+    }
+
     @Test fun clockRoundsUpAnd12Hour() {
         assertEquals(15 to 16, PrayerTimes.clock(15 * 60 + 15.2, true))
         assertEquals(3 to 16, PrayerTimes.clock(15 * 60 + 15.2, false))

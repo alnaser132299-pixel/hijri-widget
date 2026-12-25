@@ -83,8 +83,10 @@ object WidgetRenderer {
             val at = t.prayerAt
             // A live countdown only where an exact alarm moves it on at the adhan; otherwise just the time.
             if (at != null && Scheduler.exactAllowed(c)) {
-                v.setViewVisibility(R.id.prayer_in, View.VISIBLE)
+                // The wide size has no room for the word "after" beside the time.
+                v.setViewVisibility(R.id.prayer_in, if (look == Look.WIDE) View.GONE else View.VISIBLE)
                 v.setViewVisibility(R.id.prayer_left, View.VISIBLE)
+                v.setContentDescription(R.id.prayer_left, c.getString(R.string.prayer_left_desc))
                 v.setChronometer(R.id.prayer_left, SystemClock.elapsedRealtime() + (at - System.currentTimeMillis()), null, true)
                 v.setChronometerCountDown(R.id.prayer_left, true)
             } else {

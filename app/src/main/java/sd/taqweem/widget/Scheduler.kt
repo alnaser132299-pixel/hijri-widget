@@ -60,10 +60,12 @@ object Scheduler {
      */
     fun prayerAlarm(c: Context, at: Long?) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
-        val pi = tickIntent(c, 8)
-        if (at == null || at <= System.currentTimeMillis()) { am.cancel(pi); return }
-        if (exactAllowed(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
-        else am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi)
+        val exact = tickIntent(c, 8)
+        val backup = tickIntent(c, 9)
+        if (at == null || at <= System.currentTimeMillis()) { am.cancel(exact); am.cancel(backup); return }
+        // The inexact one stays as a backup in case exact alarms are taken away later.
+        am.setAndAllowWhileIdle(AlarmManager.RTC, at, backup)
+        if (exactAllowed(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, exact) else am.cancel(exact)
     }
 
     private fun tickIntent(c: Context, code: Int): PendingIntent = PendingIntent.getBroadcast(
