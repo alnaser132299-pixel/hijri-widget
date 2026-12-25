@@ -37,6 +37,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write # only to keep the widget pictures on the "pictures" branch
     steps:
       - name: Releases are made only from main
         if: github.ref != 'refs/heads/main'
@@ -76,6 +78,15 @@ jobs:
         run: |
           echo "### Startup on the emulator (ms; compare releases, not phones)" >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/- /' startup.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "- no result" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the pictures on the "pictures" branch (made-up data only)
+        if: always()
+        continue-on-error: true
+        run: |
+          [ -d pictures ] || exit 0
+          cd pictures && git init -q && git checkout -q -b pictures
+          cp ../startup.txt . 2>/dev/null || true
+          git add -A && git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Widget pictures for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
