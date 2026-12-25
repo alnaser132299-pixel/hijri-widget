@@ -17,7 +17,7 @@ object HijriState {
         val adj = prefs.adjust
         return Now(
             Hijri.today(day, online, adj, UmmAlQura, prefs.known30),
-            Hijri.offsetToday(day, adj), Hijri.usesOnline(day, online),
+            Hijri.offsetToday(day, adj), Hijri.usesOnline(day, online, UmmAlQura, prefs.known30),
         )
     }
 
@@ -31,7 +31,7 @@ object HijriState {
     fun newAnnouncement(c: Context, online: Hijri.Online) {
         val prefs = Prefs(c)
         if (online.date.day == 30) prefs.known30 = online.date.monthKey
-        prefs.adjust = Hijri.rebase(today(), online, prefs.adjust, UmmAlQura)
+        prefs.adjust = Hijri.rebase(online.fetchedDay, online, prefs.adjust, UmmAlQura, prefs.known30)
         prefs.online = online
     }
 }

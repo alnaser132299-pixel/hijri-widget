@@ -55,9 +55,10 @@ class HijriTest {
         assertEquals(uq.toHijri(day + 10), Hijri.base(day + 10, o, uq))
     }
 
-    @Test fun onlineDateFromTheFutureIsIgnored() {
+    @Test fun earlierDaysCountBackFromTheAnnouncement() {
         val o = Hijri.Online(HDate(1448, 7, 20), day)
-        assertEquals(uq.toHijri(day - 1), Hijri.base(day - 1, o, uq))
+        assertEquals(HDate(1448, 7, 19), Hijri.base(day - 1, o, uq))
+        assertEquals(HDate(1448, 6, 29), Hijri.base(day - 20, o, uq)) // Jumada II has 29 days in the stand-in
     }
 
     @Test fun believableOnlyWithinTwoDays() {
@@ -128,7 +129,7 @@ class HijriTest {
         var known30: Int? = null
         fun announce(d: Long, h: HDate) {
             if (h.day == 30) known30 = h.monthKey
-            adj = Hijri.rebase(d, Hijri.Online(h, d), adj, uq)
+            adj = Hijri.rebase(d, Hijri.Online(h, d), adj, uq, known30)
             online = Hijri.Online(h, d)
         }
         fun press(d: Long, dir: Int) { adj = Hijri.press(d, online, adj, dir, uq, known30) }
