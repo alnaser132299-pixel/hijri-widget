@@ -13,10 +13,10 @@ class CorrectionScenariosTest {
     // Saudi: Sha'ban 30 days (UQ 29), starting same day
     private fun saudi(d: Long): HDate = (d - sha1).toInt().let { n -> if (n < 30) HDate(1448, 8, n + 1) else HDate(1448, 9, n - 29) }
     inner class Phone {
-        var online: Hijri.Online? = null; var adj: Hijri.Adjust? = null; var known30: Int? = null
-        fun announce(d: Long, h: HDate = saudi(d)) { if (h.day == 30) known30 = h.monthKey; adj = Hijri.rebase(d, Hijri.Online(h, d), adj, uq, known30); online = Hijri.Online(h, d) }
-        fun press(d: Long, dir: Int) { adj = Hijri.press(d, online, adj, dir, uq, known30) }
-        fun show(d: Long) = Hijri.today(d, online, adj, uq, known30)
+        var online: Hijri.Online? = null; var adj: Hijri.Adjust? = null; var known: Map<Int, Int> = emptyMap()
+        fun announce(d: Long, h: HDate = saudi(d)) { known = Hijri.learn(online, Hijri.Online(h, d), known); adj = Hijri.rebase(d, Hijri.Online(h, d), adj, uq, known); online = Hijri.Online(h, d) }
+        fun press(d: Long, dir: Int) { adj = Hijri.press(d, online, adj, dir, uq, known) }
+        fun show(d: Long) = Hijri.today(d, online, adj, uq, known)
         fun off(d: Long) = Hijri.offsetToday(d, adj)
     }
     // expected: person's date = Saudi date shifted by k Gregorian days
@@ -61,6 +61,40 @@ class CorrectionScenariosTest {
     }
     @Test fun staleKnown30NextYear() {
         val k = HDate(1448, 8, 30).monthKey
-        assertEquals(29, Hijri.monthLength(1449, 8, uq, k))
+        assertEquals(29, Hijri.monthLength(1449, 8, uq, mapOf(k to 30)))
+    }
+
+    /** The announcement gives Rajab 29 days where Umm al-Qura gives 30; one day behind must not skip day 29. */
+    @Test fun behindAcrossAShorterAnnouncedMonth() {
+        val raj1 = uq.toEpochDay(HDate(1448, 7, 1))
+        fun ann(d: Long): HDate = (d - raj1).toInt().let { n -> if (n < 29) HDate(1448, 7, n + 1) else HDate(1448, 8, n - 28) }
+        val p = Phone()
+        for (d in raj1..raj1 + 10) p.announce(d, ann(d))
+        p.press(raj1 + 10, -1)
+        var prev = p.show(raj1 + 10)
+        for (d in raj1 + 11..raj1 + 45) {
+            p.announce(d, ann(d))
+            val cur = p.show(d)
+            assertEquals("day ${d - raj1}", Hijri.plusDays(prev, 1, uq, p.known), cur)
+            prev = cur
+        }
+    }
+
+    /** Offline past day 29: the count keeps the announced offset instead of jumping to Umm al-Qura. */
+    @Test fun offlinePastDay29KeepsCounting() {
+        val p = Phone()
+        val d = uq.toEpochDay(HDate(1448, 8, 28)) // Umm al-Qura 28 Sha'ban; the announcement says 29
+        p.announce(d, HDate(1448, 8, 29))
+        assertEquals(HDate(1448, 9, 1), p.show(d + 1)) // Sha'ban has 29 days by Umm al-Qura
+        assertEquals(HDate(1448, 9, 2), p.show(d + 2))
+        assertEquals(HDate(1448, 9, 10), p.show(d + 10))
+    }
+
+    @Test fun learnsMonthLengths() {
+        val a = Hijri.Online(HDate(1448, 7, 29), 100)
+        val b = Hijri.Online(HDate(1448, 8, 1), 101)
+        assertEquals(mapOf(HDate(1448, 7, 1).monthKey to 29), Hijri.learn(a, b, emptyMap()))
+        assertEquals(mapOf(HDate(1448, 7, 1).monthKey to 30), Hijri.learn(null, Hijri.Online(HDate(1448, 7, 30), 5), emptyMap()))
+        assertEquals(emptyMap<Int, Int>(), Hijri.learn(Hijri.Online(HDate(1448, 7, 29), 99), b, emptyMap())) // a day was missed
     }
 }

@@ -31,10 +31,14 @@ class Prefs(context: Context) {
             e.apply()
         }
 
-    /** A month the announcement gave 30 days, so stepping back from its next month lands on day 30. */
-    var known30: Int?
-        get() = if (p.contains("known30")) p.getInt("known30", 0) else null
-        set(v) = (if (v == null) p.edit().remove("known30") else p.edit().putInt("known30", v)).apply()
+    /** Month lengths the announcements showed (month key to 29 or 30), so counting across those months is right. */
+    var known: Map<Int, Int>
+        get() = (p.getString("known_months", "") ?: "").split(',').mapNotNull { e ->
+            val (k, v) = e.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            val key = k.toIntOrNull(); val len = v.toIntOrNull()
+            if (key != null && (len == 29 || len == 30)) key to len else null
+        }.toMap()
+        set(v) = p.edit().putString("known_months", v.entries.joinToString(",") { "${it.key}:${it.value}" }).remove("known30").apply()
 
     /** When the internet date was last asked for and answered. */
     var onlineAskedAt: Long

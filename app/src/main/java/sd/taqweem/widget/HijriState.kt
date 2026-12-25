@@ -16,22 +16,22 @@ object HijriState {
         val online = prefs.online
         val adj = prefs.adjust
         return Now(
-            Hijri.today(day, online, adj, UmmAlQura, prefs.known30),
-            Hijri.offsetToday(day, adj), Hijri.usesOnline(day, online, UmmAlQura, prefs.known30),
+            Hijri.today(day, online, adj, UmmAlQura, prefs.known),
+            Hijri.offsetToday(day, adj), Hijri.usesOnline(day, online, UmmAlQura, prefs.known),
         )
     }
 
     /** One day more or less. It stays until the person changes it again. */
     fun change(c: Context, by: Int) {
         val prefs = Prefs(c)
-        prefs.adjust = Hijri.press(today(), prefs.online, prefs.adjust, by, UmmAlQura, prefs.known30)
+        prefs.adjust = Hijri.press(today(), prefs.online, prefs.adjust, by, UmmAlQura, prefs.known)
     }
 
     /** Saves a new announced date; a correction made today is measured again against it. */
     fun newAnnouncement(c: Context, online: Hijri.Online) {
         val prefs = Prefs(c)
-        if (online.date.day == 30) prefs.known30 = online.date.monthKey
-        prefs.adjust = Hijri.rebase(online.fetchedDay, online, prefs.adjust, UmmAlQura, prefs.known30)
+        prefs.known = Hijri.learn(prefs.online, online, prefs.known)
+        prefs.adjust = Hijri.rebase(online.fetchedDay, online, prefs.adjust, UmmAlQura, prefs.known)
         prefs.online = online
     }
 }
