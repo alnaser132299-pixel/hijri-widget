@@ -31,7 +31,7 @@ object WidgetRenderer {
             RemoteViews(
                 mapOf(
                     SizeF(100f, 100f) to build(c, Look.SMALL, t, moon),
-                    SizeF(Sizing.WIDE_MIN_WIDTH, 100f) to build(c, Look.WIDE, t, moon),
+                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.WIDE_MIN_HEIGHT) to build(c, Look.WIDE, t, moon),
                     SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.LARGE_MIN_HEIGHT) to build(c, Look.LARGE, t, moon),
                 ),
             )
@@ -68,9 +68,9 @@ object WidgetRenderer {
         if (wx != null) {
             v.setViewVisibility(R.id.wx_icon, View.VISIBLE)
             v.setImageViewResource(R.id.wx_icon, skyIcon(wx.sky, wx.night))
-            v.setContentDescription(R.id.wx_icon, wx.sky.words)
-            val range = if (look == Look.LARGE && wx.high != null && wx.low != null) "   ↑${wx.high}° ↓${wx.low}°" else ""
-            v.setTextViewText(R.id.wx_text, "${wx.temp}°  ${wx.sky.words}$range")
+            val range = if (look == Look.LARGE && wx.high != null && wx.low != null)
+                "   ↑${Today.temp(wx.high)} ↓${Today.temp(wx.low)}" else ""
+            v.setTextViewText(R.id.wx_text, "${t.tempText}  ${wx.sky.words}$range")
         } else {
             v.setViewVisibility(R.id.wx_icon, View.GONE)
             v.setTextViewText(R.id.wx_text, t.note)
@@ -83,17 +83,17 @@ object WidgetRenderer {
         v.setBoolean(R.id.btn_plus, "setEnabled", t.adjust < Hijri.MAX_ADJUST)
         if (look == Look.LARGE) {
             v.setTextViewText(R.id.adj_value, adjustText(t.adjust))
-            v.setContentDescription(R.id.adj_value, c.getString(R.string.adjust_desc, t.adjust))
+            v.setContentDescription(R.id.adj_value, c.resources.getQuantityString(R.plurals.adjust_desc, kotlin.math.abs(t.adjust), t.adjust))
             v.setOnClickPendingIntent(R.id.btn_refresh, action(c, ActionReceiver.ACTION_REFRESH, 3))
         }
         return v
     }
 
-    fun adjustText(a: Int) = when {
-        a > 0 -> "+$a"
-        a < 0 -> "−${-a}"
-        else -> "0"
-    }
+    fun adjustText(a: Int) = "\u2066" + when {
+        a > 0 -> "+" + Today.num(a)
+        a < 0 -> "−" + Today.num(-a)
+        else -> Today.num(0)
+    } + "\u2069"
 
     fun skyIcon(s: Sky, night: Boolean) = when (s) {
         Sky.CLEAR -> if (night) R.drawable.wx_clear_night else R.drawable.wx_clear

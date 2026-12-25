@@ -7,19 +7,30 @@ import android.content.SharedPreferences
 class Prefs(context: Context) {
     private val p: SharedPreferences = context.applicationContext.getSharedPreferences("hijri_widget", Context.MODE_PRIVATE)
 
-    var adjust: Int
-        get() = Hijri.clampAdjust(p.getInt("adjust", 0))
-        set(v) = p.edit().putInt("adjust", Hijri.clampAdjust(v)).apply()
-
-    var online: Hijri.Online?
-        get() = if (!p.contains("online_day")) null else
-            Hijri.Online(p.getInt("online_shift", 0), p.getLong("online_day", 0), p.getInt("online_month", 0))
+    var adjust: Hijri.Adjust?
+        get() = if (!p.contains("adj_month")) null else Hijri.Adjust(p.getInt("adj_days", 0), p.getInt("adj_month", 0))
         set(v) {
             val e = p.edit()
-            if (v == null) e.remove("online_day").remove("online_shift").remove("online_month")
-            else e.putInt("online_shift", v.shift).putLong("online_day", v.fetchedDay).putInt("online_month", v.monthKey)
+            if (v == null || v.days == 0) e.remove("adj_days").remove("adj_month")
+            else e.putInt("adj_days", Hijri.clampAdjust(v.days)).putInt("adj_month", v.monthKey)
             e.apply()
         }
+
+    var online: Hijri.Online?
+        get() = if (!p.contains("net_day")) null else Hijri.Online(
+            HDate(p.getInt("net_y", 0), p.getInt("net_m", 0), p.getInt("net_d", 0)), p.getLong("net_day", 0),
+        )
+        set(v) {
+            val e = p.edit()
+            if (v == null) e.remove("net_day") else e.putInt("net_y", v.date.year).putInt("net_m", v.date.month)
+                .putInt("net_d", v.date.day).putLong("net_day", v.fetchedDay)
+            e.apply()
+        }
+
+    /** The last day the internet date was asked for, answered or not, so it is asked once a day. */
+    var onlineTriedDay: Long
+        get() = p.getLong("net_tried", Long.MIN_VALUE)
+        set(v) = p.edit().putLong("net_tried", v).apply()
 
     var city: String
         get() = p.getString("city", null)?.takeIf { it.isNotBlank() } ?: DEFAULT_CITY
@@ -42,10 +53,6 @@ class Prefs(context: Context) {
     var here: Place?
         get() = place("here")
         set(v) = putPlace("here", v)
-
-    var hereAt: Long
-        get() = p.getLong("here_at", 0)
-        set(v) = p.edit().putLong("here_at", v).apply()
 
     var weather: Weather?
         get() = if (!p.contains("wx_at")) null else Weather(

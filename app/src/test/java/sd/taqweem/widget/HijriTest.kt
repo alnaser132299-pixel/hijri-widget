@@ -1,7 +1,8 @@
 package sd.taqweem.widget
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -22,57 +23,74 @@ object Tabular : HijriConverter {
 
 class HijriTest {
     private val day = Tabular.toEpochDay(HDate(1448, 7, 10))
+    private val uq = Tabular
 
     @Test fun converterRoundTrips() {
         for (d in day - 400..day + 400) assertEquals(d, Tabular.toEpochDay(Tabular.toHijri(d)))
     }
 
-    @Test fun noOnlineReadingMeansNoShift() {
-        assertEquals(0, Hijri.onlineShift(day, null, Tabular))
-        assertEquals(HDate(1448, 7, 10), Hijri.today(day, null, 0, Tabular))
+    @Test fun noOnlineDateMeansUmmAlQura() {
+        assertEquals(HDate(1448, 7, 10), Hijri.today(day, null, null, uq))
     }
 
-    @Test fun todaysReadingCounts() {
-        val o = Hijri.Online(-1, day, Tabular.toHijri(day).monthKey)
-        assertEquals(HDate(1448, 7, 9), Hijri.today(day, o, 0, Tabular))
+    @Test fun todaysOnlineDateIsShownAsIs() {
+        assertEquals(HDate(1448, 7, 9), Hijri.today(day, Hijri.Online(HDate(1448, 7, 9), day), null, uq))
     }
 
-    @Test fun olderReadingCountsOnlyInTheSameMonth() {
-        val o = Hijri.Online(1, day, Tabular.toHijri(day).monthKey)
-        assertEquals(1, Hijri.onlineShift(day + 5, o, Tabular))
-        val nextMonth = Tabular.toEpochDay(HDate(1448, 8, 2))
-        assertEquals(0, Hijri.onlineShift(nextMonth, o, Tabular))
+    @Test fun day30ThatUmmAlQuraLacksIsKept() {
+        // Umm al-Qura (here the tabular stand-in) gives Sha'ban 29 days; the announcement says 30 Sha'ban.
+        val firstRamadan = uq.toEpochDay(HDate(1448, 9, 1))
+        assertEquals(29, Hijri.monthLength(1448, 8, uq))
+        val net = HDate(1448, 8, 30)
+        assertTrue(Hijri.believable(net, firstRamadan, uq))
+        assertEquals(net, Hijri.today(firstRamadan, Hijri.Online(net, firstRamadan), null, uq))
     }
 
-    @Test fun readingFromTheFutureOrTooOldIsIgnored() {
-        val o = Hijri.Online(1, day, Tabular.toHijri(day).monthKey)
-        assertEquals(0, Hijri.onlineShift(day - 1, o, Tabular))
-        assertEquals(0, Hijri.onlineShift(day + 31, o, Tabular))
+    @Test fun olderOnlineDateCountsForwardOnlyUpTo29() {
+        val o = Hijri.Online(HDate(1448, 7, 20), day)
+        assertEquals(HDate(1448, 7, 25), Hijri.base(day + 5, o, uq))
+        assertEquals(HDate(1448, 7, 29), Hijri.base(day + 9, o, uq))
+        // day 30 or the next month can't be known from an old reading: Umm al-Qura stands in
+        assertEquals(uq.toHijri(day + 10), Hijri.base(day + 10, o, uq))
     }
 
-    @Test fun absurdShiftIsIgnored() {
-        val o = Hijri.Online(5, day, Tabular.toHijri(day).monthKey)
-        assertEquals(0, Hijri.onlineShift(day, o, Tabular))
+    @Test fun onlineDateFromTheFutureIsIgnored() {
+        val o = Hijri.Online(HDate(1448, 7, 20), day)
+        assertEquals(uq.toHijri(day - 1), Hijri.base(day - 1, o, uq))
     }
 
-    @Test fun shiftFromTheInternet() {
-        assertEquals(1, Hijri.shiftFrom(day, HDate(1448, 7, 11), Tabular))
-        assertEquals(-1, Hijri.shiftFrom(day, HDate(1448, 7, 9), Tabular))
-        assertEquals(0, Hijri.shiftFrom(day, HDate(1448, 7, 10), Tabular))
-        assertNull(Hijri.shiftFrom(day, HDate(1448, 7, 20), Tabular))
-        assertNull(Hijri.shiftFrom(day, HDate(1300, 7, 10), Tabular))
-        assertNull(Hijri.shiftFrom(day, HDate(1448, 13, 10), Tabular))
+    @Test fun believableOnlyWithinTwoDays() {
+        assertTrue(Hijri.believable(HDate(1448, 7, 12), day, uq))
+        assertTrue(Hijri.believable(HDate(1448, 7, 8), day, uq))
+        assertFalse(Hijri.believable(HDate(1448, 7, 13), day, uq))
+        assertFalse(Hijri.believable(HDate(1300, 7, 10), day, uq))
+        assertFalse(Hijri.believable(HDate(1448, 13, 10), day, uq))
     }
 
-    @Test fun personalCorrectionIsLimitedToTwoDays() {
-        assertEquals(HDate(1448, 7, 12), Hijri.today(day, null, 2, Tabular))
-        assertEquals(HDate(1448, 7, 12), Hijri.today(day, null, 9, Tabular))
-        assertEquals(HDate(1448, 7, 8), Hijri.today(day, null, -9, Tabular))
+    @Test fun correctionMovesTheDate() {
+        val base = uq.toHijri(day)
+        assertEquals(HDate(1448, 7, 12), Hijri.today(day, null, Hijri.Adjust(2, base.monthKey), uq))
+        assertEquals(HDate(1448, 7, 8), Hijri.today(day, null, Hijri.Adjust(-9, base.monthKey), uq))
     }
 
-    @Test fun correctionCrossesMonthEnd() {
-        val last = Tabular.toEpochDay(HDate(1448, 7, 30))
-        assertEquals(HDate(1448, 8, 1), Hijri.today(last, null, 1, Tabular))
+    @Test fun correctionEndsWithItsMonth() {
+        val adj = Hijri.Adjust(1, uq.toHijri(day).monthKey)
+        val nextMonth = uq.toEpochDay(HDate(1448, 8, 3))
+        assertEquals(HDate(1448, 8, 3), Hijri.today(nextMonth, null, adj, uq))
+    }
+
+    @Test fun correctionCrossesMonthEnds() {
+        val last = uq.toEpochDay(HDate(1448, 7, 30))
+        val month = HDate(1448, 7, 30).monthKey
+        assertEquals(HDate(1448, 8, 1), Hijri.today(last, null, Hijri.Adjust(1, month), uq))
+        val first = uq.toEpochDay(HDate(1448, 8, 1))
+        assertEquals(HDate(1448, 7, 30), Hijri.today(first, null, Hijri.Adjust(-1, HDate(1448, 8, 1).monthKey), uq))
+    }
+
+    @Test fun plusDaysKeepsADay30() {
+        assertEquals(HDate(1448, 9, 1), Hijri.plusDays(HDate(1448, 8, 30), 1, uq))
+        assertEquals(HDate(1448, 8, 29), Hijri.plusDays(HDate(1448, 8, 30), -1, uq))
+        assertEquals(HDate(1447, 12, Hijri.monthLength(1447, 12, uq)), Hijri.plusDays(HDate(1448, 1, 1), -1, uq))
     }
 
     @Test fun monthNames() {

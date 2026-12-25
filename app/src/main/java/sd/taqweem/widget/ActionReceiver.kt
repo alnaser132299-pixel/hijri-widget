@@ -9,8 +9,8 @@ class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val prefs = Prefs(c)
         when (intent.action) {
-            ACTION_PLUS -> prefs.adjust = prefs.adjust + 1
-            ACTION_MINUS -> prefs.adjust = prefs.adjust - 1
+            ACTION_PLUS -> HijriState.change(c, +1)
+            ACTION_MINUS -> HijriState.change(c, -1)
             ACTION_REFRESH -> Scheduler.refreshNow(c)
             ACTION_MIDNIGHT -> { Scheduler.midnight(c); Scheduler.refreshNow(c) }
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_LOCALE_CHANGED -> Scheduler.midnight(c)

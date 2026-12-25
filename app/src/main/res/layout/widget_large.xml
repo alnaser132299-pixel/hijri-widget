@@ -28,8 +28,8 @@
                 android:maxLines="1"
                 android:textColor="@color/ink"
                 android:textDirection="ltr"
-                android:gravity="start"
-                android:textSize="52sp" />
+                android:textAlignment="viewStart"
+                android:textSize="48sp" />
             <TextView
                 android:id="@+id/greg"
                 android:layout_width="match_parent"
@@ -67,7 +67,7 @@
                 android:maxLines="1"
                 android:textColor="@color/ink"
                 android:fontFamily="sans-serif-medium"
-                android:textSize="22sp" android:layout_marginTop="10dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="22sp" />
+                android:textSize="22sp" android:layout_marginTop="10dp" />
             <TextView
                 android:id="@+id/year"
                 android:layout_width="match_parent"
@@ -99,6 +99,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
                 android:visibility="gone" />
             <LinearLayout
                 android:layout_width="0dp"
@@ -126,12 +127,12 @@
             </LinearLayout>
             <ImageButton
                 android:id="@+id/btn_refresh"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/key_bg"
                 android:contentDescription="@string/refresh"
-                android:padding="9dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_refresh"
                 android:tint="@color/key_ink_state" />
@@ -153,12 +154,12 @@
             android:textSize="13sp" />
             <ImageButton
                 android:id="@+id/btn_minus"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/key_bg"
                 android:contentDescription="@string/minus_day"
-                android:padding="9dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_minus"
                 android:tint="@color/key_ink_state" />
@@ -174,12 +175,12 @@
             android:textSize="15sp" />
             <ImageButton
                 android:id="@+id/btn_plus"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/key_bg"
                 android:contentDescription="@string/plus_day"
-                android:padding="9dp"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_plus"
                 android:tint="@color/key_ink_state" />

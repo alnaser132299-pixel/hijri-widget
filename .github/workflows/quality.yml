@@ -77,7 +77,7 @@ jobs:
           echo "### APK size: $(du -k "$apk" | cut -f1) KB" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Secrets scan of the whole history (gitleaks)
         run: |
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner --redact -v \
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 git /repo --no-banner --redact -v \
             && echo "### Secrets scan: nothing found" | tee -a "$GITHUB_STEP_SUMMARY" \
             || { echo "### Secrets scan: FOUND something, read the log" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
       - name: Start MobSF in a local container

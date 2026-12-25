@@ -60,7 +60,9 @@ class WeatherTest {
 
     @Test fun layoutForSize() {
         assertEquals(Look.SMALL, Sizing.lookFor(180f, 180f))
+        assertEquals(Look.SMALL, Sizing.lookFor(320f, 110f))
         assertEquals(Look.WIDE, Sizing.lookFor(320f, 150f))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 269f))
         assertEquals(Look.LARGE, Sizing.lookFor(320f, 300f))
     }
 }

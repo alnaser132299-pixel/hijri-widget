@@ -15,16 +15,14 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
         val now = System.currentTimeMillis()
         val date = LocalDate.now(ZoneId.systemDefault())
         val today = date.toEpochDay()
-        var failed = false
 
-        // Hijri by sighting, once a day.
-        if (prefs.online?.fetchedDay != today) {
+        // The announced Hijri date, once a day. A date more than two days from Umm al-Qura is not believed.
+        if (prefs.online?.fetchedDay != today && prefs.onlineTriedDay != today) {
             runCatching {
                 val net = AlAdhan.hijriFor(date.year, date.monthValue, date.dayOfMonth)
-                Hijri.shiftFrom(today, net, UmmAlQura)?.let { shift ->
-                    prefs.online = Hijri.Online(shift, today, UmmAlQura.toHijri(today).monthKey)
-                }
-            }.onFailure { failed = true }
+                prefs.onlineTriedDay = today
+                if (Hijri.believable(net, today, UmmAlQura)) prefs.online = Hijri.Online(net, today)
+            }.onFailure { /* the date by Umm al-Qura stands in */ }
         }
 
         // Weather: the phone's place when allowed and known, else the chosen city.
@@ -36,13 +34,12 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
                 prefs.lastError = ""
             }
         }.onFailure {
-            failed = true
-            prefs.lastError = "تعذّر تحديث الطقس"
+            prefs.lastError = c.getString(R.string.weather_failed)
         }
 
         WidgetRenderer.updateAll(c)
         // A failed read waits for the next hourly run; retrying sooner only drains the battery.
-        return if (failed && runAttemptCount < 2) Result.retry() else Result.success()
+        return Result.success()
     }
 
     private fun weatherPlace(c: Context, prefs: Prefs, now: Long): Place? {
@@ -52,9 +49,8 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
                 val moved = old == null || distanceKm(old.lat, old.lon, l.latitude, l.longitude) > 5
                 val name = if (moved || old?.name.isNullOrBlank()) Locator.cityName(c, l.latitude, l.longitude) ?: old?.name ?: "" else old!!.name
                 prefs.here = Place(name, l.latitude, l.longitude)
-                prefs.hereAt = l.time
             }
-            prefs.here?.let { return it.copy(name = it.name.ifBlank { "موقعك الحالي" }) }
+            prefs.here?.let { return it.copy(name = it.name.ifBlank { c.getString(R.string.your_place) }) }
         }
         prefs.cityPlace?.let { return it }
         val found = OpenMeteo.findCity(prefs.city)

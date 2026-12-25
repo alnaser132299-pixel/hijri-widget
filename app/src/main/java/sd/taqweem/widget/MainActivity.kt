@@ -6,12 +6,10 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.format.DateUtils
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -42,7 +40,6 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.save_city).setOnClickListener { saveCity() }
 
         findViewById<Switch>(R.id.use_location).setOnCheckedChangeListener { _, on -> if (!binding) onLocationSwitch(on) }
-        findViewById<Button>(R.id.background_location).setOnClickListener { askBackground() }
         findViewById<Switch>(R.id.lock_note).setOnCheckedChangeListener { _, on -> if (!binding) onLockSwitch(on) }
 
         findViewById<Button>(R.id.refresh).setOnClickListener {
@@ -74,23 +71,21 @@ class MainActivity : Activity() {
         val px = resources.getDimensionPixelSize(R.dimen.app_moon)
         findViewById<ImageView>(R.id.app_moon_lit).setImageBitmap(MoonPainter.litPart(px, t.moon))
         findViewById<View>(R.id.app_moon).contentDescription = getString(R.string.moon_desc, (t.moon.lit * 100).toInt())
-        findViewById<TextView>(R.id.adjust_value).text = WidgetRenderer.adjustText(prefs.adjust)
-        findViewById<Button>(R.id.minus).isEnabled = prefs.adjust > -Hijri.MAX_ADJUST
-        findViewById<Button>(R.id.plus).isEnabled = prefs.adjust < Hijri.MAX_ADJUST
+        findViewById<TextView>(R.id.adjust_value).text = WidgetRenderer.adjustText(t.adjust)
+        findViewById<Button>(R.id.minus).isEnabled = t.adjust > -Hijri.MAX_ADJUST
+        findViewById<Button>(R.id.plus).isEnabled = t.adjust < Hijri.MAX_ADJUST
 
         binding = true
         findViewById<Switch>(R.id.use_location).isChecked = prefs.useLocation && Locator.hasPermission(this)
         findViewById<Switch>(R.id.lock_note).isChecked = prefs.lockNote && LockNote.allowed(this)
         binding = false
-        val needBg = prefs.useLocation && Locator.hasPermission(this) && !Locator.hasBackground(this)
-        findViewById<View>(R.id.background_box).visibility = if (needBg) View.VISIBLE else View.GONE
         findViewById<View>(R.id.city_box).alpha = if (prefs.useLocation) 0.6f else 1f
 
         val wx = prefs.weather
         val status = findViewById<TextView>(R.id.weather_status)
         status.text = when {
             wx != null -> getString(
-                R.string.weather_status, "${wx.temp}° ${wx.sky.words}", prefs.weatherPlace.ifBlank { "—" },
+                R.string.weather_status, "${Today.temp(wx.temp)} ${wx.sky.words}", prefs.weatherPlace.ifBlank { "—" },
                 DateUtils.getRelativeTimeSpanString(wx.fetchedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
             )
             prefs.cityMissing && !prefs.useLocation -> getString(R.string.city_missing)
@@ -101,7 +96,7 @@ class MainActivity : Activity() {
     }
 
     private fun changeAdjust(by: Int) {
-        prefs.adjust = prefs.adjust + by
+        HijriState.change(this, by)
         WidgetRenderer.updateAll(this)
         show()
     }
@@ -122,16 +117,6 @@ class MainActivity : Activity() {
         if (!on) { prefs.useLocation = false; prefs.weather = null; Scheduler.refreshNow(this); show(); return }
         if (Locator.hasPermission(this)) { prefs.useLocation = true; prefs.weather = null; freshPlace(); Scheduler.refreshNow(this); show(); return }
         requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION)
-    }
-
-    private fun askBackground() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android 11 and later take this choice only in the app's settings page.
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-        } else {
-            requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_BACKGROUND)
-        }
     }
 
     private fun onLockSwitch(on: Boolean) {
@@ -188,7 +173,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_LOCATION = 1
-        private const val REQ_BACKGROUND = 2
         private const val REQ_NOTIFY = 3
     }
 }

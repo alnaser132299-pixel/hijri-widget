@@ -4,19 +4,16 @@
     <string name="widget_name">التقويم الهجري</string>
     <string name="widget_desc">الساعة والتاريخ الهجري والميلادي وطور القمر والطقس</string>
     <string name="moon_desc">القمر الليلة، مضاء بنسبة %1$d بالمئة</string>
-    <string name="adjust_desc">تصحيح التاريخ الهجري: %1$d يوم</string>
-    <string name="minus_day">ناقص يوم هجري</string>
-    <string name="plus_day">زائد يوم هجري</string>
+        <string name="minus_day">إنقاص يوم من التاريخ الهجري</string>
+    <string name="plus_day">زيادة يوم على التاريخ الهجري</string>
     <string name="refresh">تحديث</string>
 
     <string name="today">اليوم</string>
     <string name="adjust_title">تصحيح التاريخ الهجري</string>
-    <string name="adjust_hint">يُقرأ التاريخ يومياً من الإنترنت بطريقة رؤية الهلال، ويُحسب بتقويم أم القرى عند انقطاع الإنترنت. إذا أُعلنت بداية الشهر في بلدك بيوم مختلف، صحّحه هنا مرة واحدة ويبقى التصحيح محفوظاً.</string>
+    <string name="adjust_hint">يُقرأ التاريخ يومياً من الإنترنت حسب إعلان رؤية الهلال في السعودية، ويُحسب بتقويم أم القرى عند انقطاع الإنترنت. إذا أُعلنت بداية الشهر في بلدك بيوم مختلف، صحّحه هنا أو من أزرار الأداة. يبقى التصحيح حتى نهاية الشهر الهجري، ثم يعود التاريخ إلى الإعلان.</string>
     <string name="weather_title">الطقس</string>
     <string name="use_location">استخدام موقع الهاتف</string>
-    <string name="use_location_hint">على مستوى المدينة فقط، ولا يُرسل إلا لجلب الطقس. يتحدّث الموقع كلما فتحت التطبيق أو لمست الويدجت.</string>
-    <string name="background_hint">ليتحدّث الموقع تلقائياً حتى والتطبيق مغلق، اختر «السماح طوال الوقت» في صلاحية الموقع.</string>
-    <string name="background_button">فتح صلاحية الموقع</string>
+    <string name="use_location_hint">على مستوى المدينة فقط، ويُستخدم لجلب الطقس ومعرفة اسم المدينة. يتحدّث الموقع كلما فتحت التطبيق، ولمس الأداة يفتحه.</string>
     <string name="city_label">المدينة عند إيقاف الموقع</string>
     <string name="save">حفظ</string>
     <string name="weather_status">%1$s في %2$s، آخر تحديث %3$s</string>
@@ -24,13 +21,25 @@
     <string name="city_missing">لم يُعثر على هذه المدينة. جرّب اسماً آخر أو اكتبه بالإنجليزية.</string>
     <string name="lock_title">التاريخ على شاشة القفل</string>
     <string name="lock_switch">إظهار التاريخ الهجري على شاشة القفل</string>
-    <string name="lock_hint">إشعار هادئ بلا صوت يبقى على شاشة القفل. معظم هواتف أندرويد لا تسمح للتطبيقات بوضع ويدجت على شاشة القفل، لذلك هذه هي الطريقة التي تعمل على كل الهواتف.</string>
+    <string name="lock_hint">إشعار هادئ بلا صوت يبقى على شاشة القفل. معظم هواتف أندرويد لا تسمح للتطبيقات بوضع أدوات على شاشة القفل، لذلك هذه هي الطريقة التي تعمل على كل الهواتف.</string>
     <string name="lock_channel">التاريخ الهجري على شاشة القفل</string>
     <string name="refresh_now">تحديث الآن</string>
     <string name="refreshing">جارٍ التحديث…</string>
-    <string name="add_widget">إضافة الويدجت إلى الشاشة الرئيسية</string>
+    <string name="add_widget">إضافة الأداة إلى الشاشة الرئيسية</string>
     <string name="add_by_hand">اضغط مطولاً على الشاشة الرئيسية، ثم اختر «الأدوات» أو «Widgets»، ثم «التقويم الهجري».</string>
     <string name="location_denied">لم تُمنح صلاحية الموقع، فسيُعرض طقس المدينة المختارة.</string>
     <string name="notify_denied">لم تُمنح صلاحية الإشعارات، فلن يظهر التاريخ على شاشة القفل.</string>
-    <string name="credits">مصادر البيانات: التاريخ الهجري من AlAdhan بطريقة رؤية الهلال، والطقس من Open-Meteo (CC BY 4.0). لا يجمع التطبيق أي بيانات عنك.</string>
+    <string name="credits">مصادر البيانات: التاريخ الهجري من AlAdhan حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من Open-Meteo (CC BY 4.0). لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
+    <string name="weather_failed">تعذّر تحديث الطقس</string>
+    <string name="weather_unavailable">الطقس غير متاح</string>
+    <string name="city_not_found_short">المدينة غير موجودة</string>
+    <string name="your_place">موقعك الحالي</string>
+    <plurals name="adjust_desc">
+        <item quantity="zero">لا تصحيح للتاريخ الهجري</item>
+        <item quantity="one">تصحيح التاريخ الهجري: %1$d يوم</item>
+        <item quantity="two">تصحيح التاريخ الهجري: %1$d يومان</item>
+        <item quantity="few">تصحيح التاريخ الهجري: %1$d أيام</item>
+        <item quantity="many">تصحيح التاريخ الهجري: %1$d يوماً</item>
+        <item quantity="other">تصحيح التاريخ الهجري: %1$d يوم</item>
+    </plurals>
 </resources>

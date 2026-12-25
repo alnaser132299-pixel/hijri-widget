@@ -11,7 +11,7 @@ object OpenMeteo : WeatherSource {
     override fun current(lat: Double, lon: Double, now: Long): Weather {
         val url = String.format(
             Locale.US,
-            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f" +
+            "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f" +
                 "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min" +
                 "&timezone=auto&forecast_days=1",
             lat, lon,

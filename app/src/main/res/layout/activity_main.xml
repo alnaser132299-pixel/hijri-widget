@@ -160,22 +160,6 @@
                 style="@style/Hint"
                 android:text="@string/use_location_hint" />
             <LinearLayout
-                android:id="@+id/background_box"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-                <TextView
-                    style="@style/Hint"
-                    android:text="@string/background_hint" />
-                <Button
-                    android:id="@+id/background_location"
-                    style="@android:style/Widget.Material.Button.Borderless.Colored"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/background_button" />
-            </LinearLayout>
-            <LinearLayout
                 android:id="@+id/city_box"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

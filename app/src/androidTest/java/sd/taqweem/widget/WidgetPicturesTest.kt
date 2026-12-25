@@ -28,6 +28,7 @@ class WidgetPicturesTest {
         gregText = "الجمعة 25 ديسمبر",
         moon = MoonPhase(lit, waxing, if (waxing) lit / 2 else 1 - lit / 2),
         weather = if (wx) Weather(27, 2, false, 33, 17, System.currentTimeMillis()) else null,
+        tempText = if (wx) Today.temp(27) else "",
         place = "أم درمان",
         note = "...",
         adjust = 1,
@@ -40,7 +41,12 @@ class WidgetPicturesTest {
         return app.createConfigurationContext(cfg)
     }
 
-    private val sizes = mapOf(Look.SMALL to (170 to 170), Look.WIDE to (330 to 170), Look.LARGE to (330 to 330))
+    /** Each layout at the smallest size it is used for, and at a common phone size. */
+    private val sizes = listOf(
+        Look.SMALL to (110 to 110), Look.SMALL to (170 to 170),
+        Look.WIDE to (Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.WIDE_MIN_HEIGHT.toInt()), Look.WIDE to (330 to 170),
+        Look.LARGE to (Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.LARGE_MIN_HEIGHT.toInt()), Look.LARGE to (330 to 330),
+    )
 
     @Test fun everyLayoutInflatesAndIsDrawn() {
         val out = File(app.getExternalFilesDir(null), "widget-pictures").apply { mkdirs() }
@@ -54,15 +60,18 @@ class WidgetPicturesTest {
             val view = WidgetRenderer.build(app, look, t, moon).apply(c, parent)
             val w = (size.first * d).toInt()
             val h = (size.second * d).toInt()
+            // Nothing may be cut off: the content's own height must fit in the widget.
+            view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            assertTrue("$look at ${size.first}x${size.second}dp needs ${view.measuredHeight / d}dp", view.measuredHeight <= h)
             view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             view.layout(0, 0, w, h)
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bmp))
-            val name = "${look.name.lowercase()}-${if (night) "dark" else "light"}-${if (wx) "weather" else "noweather"}.png"
+            val name = "${look.name.lowercase()}-${size.first}x${size.second}-${if (night) "dark" else "light"}-${if (wx) "weather" else "noweather"}.png"
             File(out, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             n++
         }
-        assertTrue(n == 12)
+        assertTrue(n == 24)
     }
 
     @Test fun moonPicturesForEveryPhase() {
