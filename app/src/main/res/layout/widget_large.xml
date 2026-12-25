@@ -39,8 +39,8 @@
                 <TextView
                     android:id="@+id/hijri"
                     android:layout_width="match_parent"
-                    android:layout_height="36dp"
-                    android:autoSizeMaxTextSize="28sp"
+                    android:layout_height="44dp"
+                    android:autoSizeMaxTextSize="34sp"
                     android:autoSizeMinTextSize="18sp"
                     android:autoSizeTextType="uniform"
                     android:fontFamily="sans-serif-medium"
@@ -48,7 +48,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/ink"
-                    android:textSize="28sp" />
+                    android:textSize="34sp" />
                 <TextView
                     android:id="@+id/year"
                     android:layout_width="match_parent"
@@ -57,12 +57,12 @@
                     android:fontFamily="sans-serif"
                     android:maxLines="1"
                     android:textColor="@color/soft"
-                    android:textSize="16sp" />
+                    android:textSize="17sp" />
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/moon_box"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:importantForAccessibility="yes">
                 <ImageView
                     android:layout_width="match_parent"
@@ -109,7 +109,7 @@
                     android:maxLines="1"
                     android:textColor="@color/ink"
                     android:textDirection="ltr"
-                    android:textSize="28sp" />
+                    android:textSize="32sp" />
         </LinearLayout>
         <FrameLayout
             android:layout_width="match_parent"
@@ -165,7 +165,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:lineSpacingMultiplier="1.15"
+            android:maxLines="2"
             android:textColor="@color/soft"
             android:textSize="13sp"
             android:visibility="gone" />
