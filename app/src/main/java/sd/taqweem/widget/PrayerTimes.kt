@@ -136,14 +136,12 @@ object PrayerTimes {
      * prayers that fall after midnight (Isha in a northern summer) count, and after today's Isha comes tomorrow's Fajr.
      */
     fun next(yesterday: DayTimes?, today: DayTimes, tomorrow: DayTimes, nowMinute: Double): Next {
-        val todayFajr = startMinute(today.fajr)
         val candidates = buildList {
-            // Yesterday's prayers count only before today's Fajr; on short nights Isha and Fajr can share a minute.
-            if (yesterday != null) for (p in Prayer.values()) Next(p, startMinute(yesterday.of(p)), -1).let { if (it.fromToday < todayFajr) add(it) }
+            if (yesterday != null) for (p in Prayer.values()) add(Next(p, startMinute(yesterday.of(p)), -1))
             for (p in Prayer.values()) add(Next(p, startMinute(today.of(p)), 0))
             for (p in Prayer.values()) add(Next(p, startMinute(tomorrow.of(p)), 1))
         }
-        // On a tie, today's prayer first: before midnight Isha shows, after midnight today's Fajr.
+        // On short nights Isha and Fajr can share a minute: today's prayer wins the tie, so after midnight Fajr shows.
         return candidates.filter { it.fromToday > nowMinute }.minWithOrNull(compareBy<Next>({ it.fromToday }, { if (it.dayOffset == 0) 0 else 1 }))
             ?: candidates.last()
     }

@@ -97,6 +97,17 @@ class PrayerTimesTest {
         assertEquals(Prayer.FAJR, PrayerTimes.next(y, t, n, 10.0).prayer)
     }
 
+    @Test fun reykjavikUmmAlQuraIshaAfterFajrStillShows() {
+        // Maghrib after midnight, and Umm al-Qura's Isha (Maghrib + 90 min) after Fajr.
+        val days = (20..22).map { PrayerTimes.compute(2026, 6, it, 64.1466, -21.9426, 0.0, PrayerMethod.UMM_AL_QURA)!! }
+        val seen = mutableListOf<Prayer>()
+        for (minute in 0 until 24 * 60) {
+            val p = PrayerTimes.next(days[0], days[1], days[2], minute.toDouble()).prayer
+            if (seen.lastOrNull() != p) seen += p
+        }
+        assertTrue(seen.toString(), seen.contains(Prayer.ISHA) && seen.contains(Prayer.FAJR) && seen.contains(Prayer.DHUHR))
+    }
+
     @Test fun todaysIshaAfterMidnightCountsForward() {
         val t = DayTimes(240.0, 300.0, 800.0, 1000.0, 1300.0, 1470.0)
         val n = PrayerTimes.next(t, t, t, 1350.0) // 22:30
