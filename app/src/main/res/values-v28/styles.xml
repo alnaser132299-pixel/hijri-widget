@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Section titles are read as headings by TalkBack on Android 9 and later. -->
+    <style name="Section" parent="SectionBase">
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+</resources>
