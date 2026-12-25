@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:layoutDirection="rtl">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@color/ink"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="26sp" />
+
+        <!-- Today -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/card_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="18dp">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/today"
+                    android:textColor="@color/soft"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/today_hijri"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/ink"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="22sp" />
+                <TextView
+                    android:id="@+id/today_greg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/soft"
+                    android:textSize="15sp" />
+            </LinearLayout>
+            <FrameLayout
+                android:id="@+id/app_moon"
+                android:layout_width="@dimen/app_moon"
+                android:layout_height="@dimen/app_moon"
+                android:layout_marginStart="12dp">
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/moon_disc" />
+                <ImageView
+                    android:id="@+id/app_moon_lit"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:tint="@color/moon_lit" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/add_widget"
+            style="@android:style/Widget.Material.Button.Colored"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/add_widget" />
+
+        <!-- Hijri correction -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/adjust_title" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/minus"
+                    style="@android:style/Widget.Material.Button.Borderless.Colored"
+                    android:layout_width="64dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/minus_day"
+                    android:text="−"
+                    android:textSize="22sp" />
+                <TextView
+                    android:id="@+id/adjust_value"
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/ink"
+                    android:textDirection="ltr"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="22sp" />
+                <Button
+                    android:id="@+id/plus"
+                    style="@android:style/Widget.Material.Button.Borderless.Colored"
+                    android:layout_width="64dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/plus_day"
+                    android:text="+"
+                    android:textSize="22sp" />
+            </LinearLayout>
+            <TextView
+                style="@style/Hint"
+                android:text="@string/adjust_hint" />
+        </LinearLayout>
+
+        <!-- Weather -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/weather_title" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView
+                android:id="@+id/weather_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ink"
+                android:textSize="15sp" />
+            <Switch
+                android:id="@+id/use_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:text="@string/use_location"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:text="@string/use_location_hint" />
+            <LinearLayout
+                android:id="@+id/background_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <TextView
+                    style="@style/Hint"
+                    android:text="@string/background_hint" />
+                <Button
+                    android:id="@+id/background_location"
+                    style="@android:style/Widget.Material.Button.Borderless.Colored"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/background_button" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/city_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/city"
+                    android:text="@string/city_label"
+                    android:textColor="@color/soft"
+                    android:textSize="13sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <EditText
+                        android:id="@+id/city"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:autofillHints="addressLocality"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapWords"
+                        android:maxLength="60"
+                        android:minHeight="48dp"
+                        android:textColor="@color/ink"
+                        android:textSize="16sp" />
+                    <Button
+                        android:id="@+id/save_city"
+                        style="@android:style/Widget.Material.Button.Borderless.Colored"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/save" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Lock screen -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/lock_title" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <Switch
+                android:id="@+id/lock_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/lock_switch"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:text="@string/lock_hint" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/refresh"
+            style="@android:style/Widget.Material.Button.Borderless.Colored"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/refresh_now" />
+
+        <TextView
+            style="@style/Hint"
+            android:layout_marginTop="12dp"
+            android:text="@string/credits" />
+    </LinearLayout>
+</ScrollView>

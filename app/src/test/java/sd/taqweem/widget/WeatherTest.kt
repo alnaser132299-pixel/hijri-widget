@@ -1,0 +1,66 @@
+package sd.taqweem.widget
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WeatherTest {
+    private val sample = """{"current":{"time":"2026-12-25T18:00","temperature_2m":27.6,"weather_code":2,"is_day":0},
+        "daily":{"time":["2026-12-25"],"temperature_2m_max":[33.4],"temperature_2m_min":[17.5]}}"""
+
+    @Test fun readsOpenMeteo() {
+        val w = OpenMeteoParse.weather(sample, 99)
+        assertEquals(28, w.temp)
+        assertEquals(Sky.PARTLY, w.sky)
+        assertTrue(w.night)
+        assertEquals(33, w.high)
+        assertEquals(18, w.low)
+        assertEquals(99, w.fetchedAt)
+    }
+
+    @Test fun dailyIsOptional() {
+        val w = OpenMeteoParse.weather("""{"current":{"temperature_2m":30,"weather_code":0,"is_day":1}}""", 0)
+        assertNull(w.high)
+        assertEquals(Sky.CLEAR, w.sky)
+    }
+
+    @Test(expected = Exception::class) fun rejectsMissingCurrent() {
+        OpenMeteoParse.weather("""{"error":true}""", 0)
+    }
+
+    @Test(expected = IllegalArgumentException::class) fun rejectsImpossibleTemperature() {
+        OpenMeteoParse.weather("""{"current":{"temperature_2m":400,"weather_code":0}}""", 0)
+    }
+
+    @Test fun readsCity() {
+        val p = OpenMeteoParse.city("""{"results":[{"name":"أم درمان","latitude":15.64,"longitude":32.48}]}""")!!
+        assertEquals("أم درمان", p.name)
+        assertEquals(15.64, p.lat, 1e-9)
+    }
+
+    @Test fun noCity() {
+        assertNull(OpenMeteoParse.city("""{"generationtime_ms":0.5}"""))
+        assertNull(OpenMeteoParse.city("""{"results":[]}"""))
+    }
+
+    @Test fun weatherCodes() {
+        assertEquals(Sky.CLEAR, Sky.of(0))
+        assertEquals(Sky.PARTLY, Sky.of(1))
+        assertEquals(Sky.CLOUD, Sky.of(3))
+        assertEquals(Sky.FOG, Sky.of(45))
+        assertEquals(Sky.DRIZZLE, Sky.of(53))
+        assertEquals(Sky.RAIN, Sky.of(63))
+        assertEquals(Sky.RAIN, Sky.of(81))
+        assertEquals(Sky.SNOW, Sky.of(73))
+        assertEquals(Sky.SNOW, Sky.of(86))
+        assertEquals(Sky.STORM, Sky.of(95))
+        assertEquals(Sky.STORM, Sky.of(99))
+    }
+
+    @Test fun layoutForSize() {
+        assertEquals(Look.SMALL, Sizing.lookFor(180f, 180f))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 150f))
+        assertEquals(Look.LARGE, Sizing.lookFor(320f, 300f))
+    }
+}

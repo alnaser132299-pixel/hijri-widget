@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#0E2E2D</color>
+    <color name="ink">#F3EFE6</color>
+    <color name="soft">#BFC8C4</color>
+    <color name="accent">#E9C46A</color>
+    <color name="moon_lit">#F1D58A</color>
+    <color name="moon_shadow">#24504D</color>
+    <color name="key">#1E4A47</color>
+    <color name="key_ink">#F3EFE6</color>
+    <color name="card">#17403E</color>
+    <color name="line">#2E5B58</color>
+    <color name="cloud">#BFC8C4</color>
+    <color name="sun">#E9C46A</color>
+    <color name="rain">#8CC4EC</color>
+</resources>
