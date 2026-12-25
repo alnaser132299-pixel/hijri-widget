@@ -13,4 +13,11 @@
     <color name="cloud">#BFC8C4</color>
     <color name="sun">#E9C46A</color>
     <color name="rain">#8CC4EC</color>
+    <color name="pattern">#26F3EFE6</color>
+    <color name="ground_glass">#A60E2E2D</color>
+    <color name="glass_edge">#33FFFFFF</color>
+    <color name="dyn_ground">#0E2E2D</color>
+    <color name="dyn_ink">#F3EFE6</color>
+    <color name="dyn_soft">#BFC8C4</color>
+    <color name="dyn_accent">#E9C46A</color>
 </resources>

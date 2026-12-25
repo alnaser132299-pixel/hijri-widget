@@ -3,6 +3,9 @@ package sd.taqweem.widget
 import android.content.Context
 import android.content.SharedPreferences
 
+/** How the widget looks. */
+enum class Theme { PAPER, GLASS, PATTERN, WALLPAPER }
+
 /** Everything the app remembers, on the phone only. */
 class Prefs(context: Context) {
     private val p: SharedPreferences = context.applicationContext.getSharedPreferences("hijri_widget", Context.MODE_PRIVATE)
@@ -86,6 +89,52 @@ class Prefs(context: Context) {
     var weatherPlace: String
         get() = p.getString("wx_place", "") ?: ""
         set(v) = p.edit().putString("wx_place", v).apply()
+
+    /** The place last used for the weather, which the prayer times use too. */
+    var lastPlace: Place?
+        get() = place("last_place")
+        set(v) = putPlace("last_place", v)
+
+    /** The week ahead, as "date,code,high,low;..." */
+    var forecast: List<DayForecast>
+        get() = (p.getString("forecast", "") ?: "").split(';').mapNotNull { e ->
+            val f = e.split(',')
+            if (f.size != 4) null else runCatching { DayForecast(f[0], f[1].toInt(), f[2].toInt(), f[3].toInt()) }.getOrNull()
+        }
+        set(v) = p.edit().putString("forecast", v.joinToString(";") { "${it.date},${it.code},${it.high},${it.low}" }).apply()
+
+    var prayerOn: Boolean
+        get() = p.getBoolean("prayer_on", false)
+        set(v) = p.edit().putBoolean("prayer_on", v).apply()
+
+    var prayerMethod: PrayerMethod
+        get() = runCatching { PrayerMethod.valueOf(p.getString("prayer_method", "") ?: "") }.getOrDefault(PrayerMethod.EGYPT)
+        set(v) = p.edit().putString("prayer_method", v.name).apply()
+
+    var asrHanafi: Boolean
+        get() = p.getBoolean("asr_hanafi", false)
+        set(v) = p.edit().putBoolean("asr_hanafi", v).apply()
+
+    var occasionsOn: Boolean
+        get() = p.getBoolean("occasions_on", false)
+        set(v) = p.edit().putBoolean("occasions_on", v).apply()
+
+    var whiteDaysOn: Boolean
+        get() = p.getBoolean("white_on", false)
+        set(v) = p.edit().putBoolean("white_on", v).apply()
+
+    /** The Hijri month the white-days reminder was last sent for. */
+    var whiteNotified: Int
+        get() = p.getInt("white_notified", -1)
+        set(v) = p.edit().putInt("white_notified", v).apply()
+
+    var theme: Theme
+        get() = runCatching { Theme.valueOf(p.getString("theme", "") ?: "") }.getOrDefault(Theme.PAPER)
+        set(v) = p.edit().putString("theme", v.name).apply()
+
+    var smartTaps: Boolean
+        get() = p.getBoolean("smart_taps", false)
+        set(v) = p.edit().putBoolean("smart_taps", v).apply()
 
     var lockNote: Boolean
         get() = p.getBoolean("lock_note", false)

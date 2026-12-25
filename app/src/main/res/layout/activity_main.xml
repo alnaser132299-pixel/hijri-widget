@@ -229,6 +229,160 @@
                 android:text="@string/lock_hint" />
         </LinearLayout>
 
+        <!-- Optional extras, all off at first -->
+        <TextView
+            style="@style/Section"
+            android:text="@string/extras_title" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <Switch
+                android:id="@+id/prayer_on"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/prayer_switch"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:text="@string/prayer_hint" />
+            <LinearLayout
+                android:id="@+id/prayer_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/prayer_now"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/accent"
+                    android:textSize="15sp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:labelFor="@+id/prayer_method"
+                    android:text="@string/prayer_method_label"
+                    android:textColor="@color/soft"
+                    android:textSize="13sp" />
+                <Spinner
+                    android:id="@+id/prayer_method"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp" />
+                <Switch
+                    android:id="@+id/asr_hanafi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/asr_hanafi"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+            </LinearLayout>
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="4dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/divider" />
+            <Switch
+                android:id="@+id/occasions_on"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/occasions_switch"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:text="@string/occasions_hint" />
+            <Switch
+                android:id="@+id/white_on"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/white_switch"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:text="@string/white_hint" />
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="4dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/divider" />
+            <Switch
+                android:id="@+id/smart_taps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/smart_switch"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:text="@string/smart_hint" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/theme_title" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="12dp">
+            <RadioGroup
+                android:id="@+id/theme_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+                <RadioButton
+                    android:id="@+id/theme_paper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/theme_paper"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+                <RadioButton
+                    android:id="@+id/theme_glass"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/theme_glass"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+                <RadioButton
+                    android:id="@+id/theme_pattern"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/theme_pattern"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+                <RadioButton
+                    android:id="@+id/theme_wallpaper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/theme_wallpaper"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+            </RadioGroup>
+        </LinearLayout>
+
         <Button
             android:id="@+id/refresh"
             style="@android:style/Widget.Material.Button.Borderless.Colored"

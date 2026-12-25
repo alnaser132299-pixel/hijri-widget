@@ -20,6 +20,11 @@ data class Today(
     val note: String,
     val adjust: Int,
     val source: Hijri.Source = Hijri.Source.UMM_AL_QURA,
+    /** The next prayer, e.g. "العصر 3:16", and when it starts; null when prayer times are off or no place is known. */
+    val prayerText: String? = null,
+    val prayerAt: Long? = null,
+    /** A line about the coming occasion, or null when occasions are off. */
+    val occasion: String? = null,
 ) {
     companion object {
         private const val WEATHER_TOO_OLD = 6 * 60 * 60 * 1000L
@@ -33,6 +38,26 @@ data class Today(
         /** A temperature kept left to right, so a minus sign stays in front in Arabic text. */
         fun temp(t: Int, l: ULocale = locale()) = "\u2066${if (t < 0) "-" else ""}${num(kotlin.math.abs(t), l)}°\u2069"
 
+        /** The next prayer at the last known place, worked out on the phone. */
+        fun nextPrayer(c: Context, prefs: Prefs, now: Long, l: ULocale): Pair<String?, Long?> {
+            val place = prefs.lastPlace ?: return c.getString(R.string.prayer_no_place) to null
+            val zone = java.time.ZoneId.systemDefault()
+            val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            fun times(d: java.time.LocalDate): DayTimes? {
+                val off = zone.rules.getOffset(d.atTime(12, 0).atZone(zone).toInstant()).totalSeconds / 3600.0
+                return PrayerTimes.compute(d.year, d.monthValue, d.dayOfMonth, place.lat, place.lon, off, prefs.prayerMethod, if (prefs.asrHanafi) 2 else 1)
+            }
+            val t0 = times(today) ?: return null to null
+            val t1 = times(today.plusDays(1)) ?: return null to null
+            val midnight = today.atStartOfDay(zone).toInstant().toEpochMilli()
+            val n = PrayerTimes.next(t0, t1, (now - midnight) / 60_000.0)
+            val day = if (n.tomorrow) today.plusDays(1) else today
+            val (hh, mm) = PrayerTimes.clock(n.atMinute, android.text.format.DateFormat.is24HourFormat(c))
+            // The time it starts, rounded up to the minute as shown.
+            val at = day.atStartOfDay(zone).toInstant().toEpochMilli() + kotlin.math.ceil(n.atMinute - 1e-9).toLong() * 60_000
+            return "${n.prayer.words} ${num(hh, l)}:${num(mm, l).padStart(2, num(0, l)[0])}" to at
+        }
+
         fun now(c: Context): Today {
             val prefs = Prefs(c)
             val now = System.currentTimeMillis()
@@ -45,6 +70,8 @@ data class Today(
                 prefs.lastError.isNotEmpty() -> c.getString(R.string.weather_unavailable)
                 else -> c.getString(R.string.weather_loading)
             }
+            val (prayerText, prayerAt) = if (prefs.prayerOn) nextPrayer(c, prefs, now, l) else (null to null)
+            val occasion = if (prefs.occasionsOn) Occasions.line(h.shown, UmmAlQura, prefs.known) { num(it, l) }.ifBlank { null } else null
             return Today(
                 hijri = h.shown,
                 hijriText = "${num(h.shown.day, l)} ${Hijri.monthName(h.shown)}",
@@ -57,6 +84,9 @@ data class Today(
                 note = note,
                 adjust = h.offset,
                 source = h.source,
+                prayerText = prayerText,
+                prayerAt = prayerAt,
+                occasion = occasion,
             )
         }
     }

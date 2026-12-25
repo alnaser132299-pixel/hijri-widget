@@ -8,15 +8,16 @@ import java.util.Locale
 object OpenMeteo : WeatherSource {
     override val creditName = "Open-Meteo"
 
-    override fun current(lat: Double, lon: Double, now: Long): Weather {
+    override fun current(lat: Double, lon: Double, now: Long): Pair<Weather, List<DayForecast>> {
         val url = String.format(
             Locale.US,
             "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f" +
-                "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min" +
-                "&timezone=auto&forecast_days=1",
+                "&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+                "&timezone=auto&forecast_days=7",
             lat, lon,
         )
-        return OpenMeteoParse.weather(Net.get(url), now)
+        val json = Net.get(url)
+        return OpenMeteoParse.weather(json, now) to OpenMeteoParse.forecast(json)
     }
 
     override fun findCity(query: String): Place? {

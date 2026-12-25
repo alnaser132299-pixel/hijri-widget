@@ -31,7 +31,10 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
         runCatching {
             val place = weatherPlace(c, prefs, now)
             if (place != null) {
-                prefs.weather = OpenMeteo.current(place.lat, place.lon, now)
+                prefs.lastPlace = place
+                val (wx, week) = OpenMeteo.current(place.lat, place.lon, now)
+                prefs.weather = wx
+                prefs.forecast = week
                 prefs.weatherPlace = place.name
                 prefs.lastError = ""
             }
@@ -39,6 +42,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
             prefs.lastError = c.getString(R.string.weather_failed)
         }
 
+        Reminders.whiteDays(c)
         WidgetRenderer.updateAll(c)
         // A failed read waits for the next hourly run; retrying sooner only drains the battery.
         return Result.success()

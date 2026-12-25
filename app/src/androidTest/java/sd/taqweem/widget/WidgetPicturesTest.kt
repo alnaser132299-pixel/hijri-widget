@@ -21,7 +21,7 @@ import java.io.File
 class WidgetPicturesTest {
     private val app: Context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private fun sample(wx: Boolean, lit: Double, waxing: Boolean) = Today(
+    private fun sample(wx: Boolean, lit: Double, waxing: Boolean, extras: Boolean = false) = Today(
         hijri = HDate(1448, 7, 6),
         hijriText = "6 رجب",
         yearText = "1448 هـ",
@@ -32,6 +32,9 @@ class WidgetPicturesTest {
         place = "أم درمان",
         note = "...",
         adjust = 1,
+        prayerText = if (extras) "العصر 3:04" else null,
+        prayerAt = if (extras) System.currentTimeMillis() + 83 * 60_000L else null,
+        occasion = if (extras) "رمضان بعد 52 يوماً" else null,
     )
 
     private fun themed(night: Boolean): Context {
@@ -76,6 +79,52 @@ class WidgetPicturesTest {
         }
         assertTrue(n == 24)
         assertTrue("Cut off: " + tooTall.joinToString("; "), tooTall.isEmpty())
+    }
+
+    /** The optional lines and the themes, each at the smallest size it is used for. */
+    @Test fun extrasAndThemesFit() {
+        val out = File(app.getExternalFilesDir(null), "widget-pictures").apply { mkdirs() }
+        val d = app.resources.displayMetrics.density
+        val prefs = Prefs(app)
+        val tooTall = mutableListOf<String>()
+        val cases = listOf(
+            Triple(Look.WIDE, Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.wideMinHeight(1).toInt(), Theme.PAPER),
+            Triple(Look.LARGE, Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.largeMinHeight(2).toInt(), Theme.PAPER),
+            Triple(Look.WIDE, 330 to 200, Theme.GLASS),
+            Triple(Look.WIDE, 330 to 200, Theme.PATTERN),
+            Triple(Look.LARGE, 330 to 360, Theme.WALLPAPER),
+            Triple(Look.SMALL, 170 to 170, Theme.PATTERN),
+        )
+        try {
+            for (night in listOf(false, true)) for ((look, size, theme) in cases) {
+                prefs.theme = theme
+                val c = themed(night)
+                val t = sample(true, 0.28, true, extras = true)
+                val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
+                val view = WidgetRenderer.build(app, look, t, moon, prefs).apply(c, FrameLayout(c))
+                view.findViewById<android.widget.TextClock>(R.id.clock)?.text = "4:53"
+                val w = (size.first * d).toInt()
+                val h = (size.second * d).toInt()
+                view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                if (view.measuredHeight > h) tooTall += "$look $theme ${if (night) "dark" else "light"} at ${size.first}x${size.second}dp needs ${view.measuredHeight / d}dp"
+                view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, w, h)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(bmp))
+                val name = "extras-${look.name.lowercase()}-${theme.name.lowercase()}-${size.first}x${size.second}-${if (night) "dark" else "light"}.png"
+                File(out, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        } finally {
+            prefs.theme = Theme.PAPER
+        }
+        assertTrue("Cut off: " + tooTall.joinToString("; "), tooTall.isEmpty())
+    }
+
+    @Test fun forecastScreenOpens() {
+        Prefs(app).forecast = listOf(DayForecast(java.time.LocalDate.now().toString(), 2, 33, 18), DayForecast(java.time.LocalDate.now().plusDays(1).toString(), 61, 30, 19))
+        androidx.test.core.app.ActivityScenario.launch(ForecastActivity::class.java).use { s ->
+            s.onActivity { a -> assertTrue(a.findViewById<android.widget.LinearLayout>(R.id.forecast_list).childCount == 2) }
+        }
     }
 
     @Test fun moonPicturesForEveryPhase() {

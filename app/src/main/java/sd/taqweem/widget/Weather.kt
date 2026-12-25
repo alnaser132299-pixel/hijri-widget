@@ -36,10 +36,16 @@ data class Weather(
 
 data class Place(val name: String, val lat: Double, val lon: Double)
 
+/** One day of the weekly forecast. [date] is yyyy-mm-dd. */
+data class DayForecast(val date: String, val code: Int, val high: Int, val low: Int) {
+    val sky: Sky get() = Sky.of(code)
+}
+
 /** Where the weather comes from. A different provider only needs another implementation. */
 interface WeatherSource {
     val creditName: String
-    fun current(lat: Double, lon: Double, now: Long): Weather
+    /** Today's weather and the week ahead. */
+    fun current(lat: Double, lon: Double, now: Long): Pair<Weather, List<DayForecast>>
     fun findCity(query: String): Place?
 }
 
@@ -63,6 +69,20 @@ object OpenMeteoParse {
             low = first("temperature_2m_min"),
             fetchedAt = now,
         )
+    }
+
+    /** The days of the forecast, as many as came and are complete. */
+    fun forecast(json: String): List<DayForecast> {
+        val d = JSONObject(json).optJSONObject("daily") ?: return emptyList()
+        val dates = d.optJSONArray("time") ?: return emptyList()
+        val codes = d.optJSONArray("weather_code")
+        val hi = d.optJSONArray("temperature_2m_max")
+        val lo = d.optJSONArray("temperature_2m_min")
+        return (0 until minOf(dates.length(), 7)).mapNotNull { i ->
+            if (codes == null || hi == null || lo == null || i >= codes.length() || i >= hi.length() || i >= lo.length()) return@mapNotNull null
+            if (codes.isNull(i) || hi.isNull(i) || lo.isNull(i)) return@mapNotNull null
+            DayForecast(dates.getString(i), codes.getInt(i), hi.getDouble(i).roundToInt(), lo.getDouble(i).roundToInt())
+        }
     }
 
     fun city(json: String): Place? {

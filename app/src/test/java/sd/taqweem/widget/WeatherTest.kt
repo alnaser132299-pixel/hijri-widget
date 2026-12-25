@@ -19,6 +19,15 @@ class WeatherTest {
         assertEquals(99, w.fetchedAt)
     }
 
+    @Test fun readsTheWeek() {
+        val j = """{"current":{"temperature_2m":30,"weather_code":0,"is_day":1},"daily":{"time":["2026-12-25","2026-12-26","2026-12-27"],
+            "weather_code":[0,2,null],"temperature_2m_max":[33.4,32.6,31],"temperature_2m_min":[17.5,18.4,16]}}"""
+        val f = OpenMeteoParse.forecast(j)
+        assertEquals(2, f.size)
+        assertEquals(DayForecast("2026-12-26", 2, 33, 18), f[1])
+        assertTrue(OpenMeteoParse.forecast("""{"current":{}}""").isEmpty())
+    }
+
     @Test fun dailyIsOptional() {
         val w = OpenMeteoParse.weather("""{"current":{"temperature_2m":30,"weather_code":0,"is_day":1}}""", 0)
         assertNull(w.high)
@@ -64,5 +73,10 @@ class WeatherTest {
         assertEquals(Look.WIDE, Sizing.lookFor(320f, 150f))
         assertEquals(Look.WIDE, Sizing.lookFor(320f, 269f))
         assertEquals(Look.LARGE, Sizing.lookFor(320f, 300f))
+        // optional lines need more height before the next size is used
+        assertEquals(Look.SMALL, Sizing.lookFor(320f, 140f, wideRows = 1))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 160f, wideRows = 1))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 300f, wideRows = 1, largeRows = 2))
+        assertEquals(Look.LARGE, Sizing.lookFor(320f, 320f, wideRows = 1, largeRows = 2))
     }
 }

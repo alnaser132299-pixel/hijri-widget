@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -22,29 +23,90 @@ object WidgetRenderer {
         val mgr = AppWidgetManager.getInstance(c)
         for (id in widgetIds(c)) update(c, mgr, id, t)
         LockNote.update(c, t)
+        Scheduler.prayerAlarm(c, if (widgetIds(c).isNotEmpty()) t.prayerAt else null)
     }
 
     fun update(c: Context, mgr: AppWidgetManager, id: Int, t: Today = Today.now(c)) {
         val moonPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 64f, c.resources.displayMetrics).toInt()
         val moon = MoonPainter.litPart(moonPx, t.moon)
+        val prefs = Prefs(c)
+        val wideRows = Sizing.wideRows(t.prayerText != null, t.occasion != null)
+        val largeRows = Sizing.largeRows(t.prayerText != null, t.occasion != null)
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             RemoteViews(
                 mapOf(
-                    SizeF(100f, 100f) to build(c, Look.SMALL, t, moon),
-                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.WIDE_MIN_HEIGHT) to build(c, Look.WIDE, t, moon),
-                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.LARGE_MIN_HEIGHT) to build(c, Look.LARGE, t, moon),
+                    SizeF(100f, 100f) to build(c, Look.SMALL, t, moon, prefs),
+                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.wideMinHeight(wideRows)) to build(c, Look.WIDE, t, moon, prefs),
+                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.largeMinHeight(largeRows)) to build(c, Look.LARGE, t, moon, prefs),
                 ),
             )
         } else {
             val o = mgr.getAppWidgetOptions(id)
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110).toFloat()
             val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110).toFloat()
-            build(c, Sizing.lookFor(w, h), t, moon)
+            build(c, Sizing.lookFor(w, h, wideRows, largeRows), t, moon, prefs)
         }
         mgr.updateAppWidget(id, views)
     }
 
-    internal fun build(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap): RemoteViews {
+    private val TEXTS = listOf(
+        R.id.clock to R.color.dyn_ink, R.id.greg to R.color.dyn_soft, R.id.hijri to R.color.dyn_ink, R.id.year to R.color.dyn_soft,
+        R.id.wx_text to R.color.dyn_ink, R.id.wx_place to R.color.dyn_soft, R.id.prayer_text to R.color.dyn_ink,
+        R.id.prayer_in to R.color.dyn_soft, R.id.prayer_left to R.color.dyn_ink, R.id.occasion to R.color.dyn_accent,
+        R.id.adj_value to R.color.dyn_ink, R.id.adj_label to R.color.dyn_soft,
+    )
+
+    private fun theme(c: Context, v: RemoteViews, theme: Theme) {
+        when (theme) {
+            Theme.PAPER -> Unit
+            Theme.GLASS -> v.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg_glass)
+            Theme.PATTERN -> v.setViewVisibility(R.id.ornament, View.VISIBLE)
+            Theme.WALLPAPER -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                v.setInt(R.id.root, "setBackgroundResource", R.drawable.widget_bg_dynamic)
+                // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
+                for ((id, color) in TEXTS) v.setColorStateList(id, "setTextColor", color)
+            }
+        }
+    }
+
+    private fun extras(c: Context, v: RemoteViews, look: Look, t: Today) {
+        val showPrayer = t.prayerText != null
+        val showOccasion = t.occasion != null && (look == Look.LARGE || !showPrayer)
+        if (showPrayer) {
+            v.setViewVisibility(R.id.prayer_row, View.VISIBLE)
+            v.setTextViewText(R.id.prayer_text, t.prayerText)
+            val at = t.prayerAt
+            if (at != null) {
+                val base = SystemClock.elapsedRealtime() + (at - System.currentTimeMillis())
+                v.setChronometer(R.id.prayer_left, base, null, true)
+                v.setChronometerCountDown(R.id.prayer_left, true)
+                v.setContentDescription(R.id.prayer_left, c.getString(R.string.prayer_left_desc))
+            } else {
+                v.setViewVisibility(R.id.prayer_in, View.GONE)
+                v.setViewVisibility(R.id.prayer_left, View.GONE)
+            }
+        }
+        if (showOccasion) {
+            v.setViewVisibility(R.id.occasion, View.VISIBLE)
+            v.setTextViewText(R.id.occasion, t.occasion)
+        }
+    }
+
+    private fun taps(c: Context, v: RemoteViews, look: Look) {
+        Taps.alarms(c)?.let { v.setOnClickPendingIntent(R.id.clock, it) }
+        Taps.calendar(c)?.let { pi -> for (id in listOf(R.id.greg, R.id.hijri, R.id.year)) v.setOnClickPendingIntent(id, pi) }
+        if (look != Look.SMALL) v.setOnClickPendingIntent(R.id.wx_row, Taps.forecast(c))
+    }
+
+    internal fun build(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap, prefs: Prefs = Prefs(c)): RemoteViews {
+        val v = buildBase(c, look, t, moon)
+        theme(c, v, prefs.theme)
+        if (look != Look.SMALL) extras(c, v, look, t)
+        if (prefs.smartTaps) taps(c, v, look)
+        return v
+    }
+
+    private fun buildBase(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap): RemoteViews {
         val layout = when (look) {
             Look.SMALL -> R.layout.widget_small
             Look.WIDE -> R.layout.widget_wide

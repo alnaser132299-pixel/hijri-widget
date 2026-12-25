@@ -16,4 +16,12 @@
     <color name="rain">#3F7FB0</color>
     <!-- Launcher icon: the same in day and night. -->
     <color name="icon_bg">#0E2E2D</color>
+    <!-- Themes. dyn_* follow the wallpaper on Android 12 and later (values-v31); here they fall back to the day colours. -->
+    <color name="pattern">#2416201F</color>
+    <color name="ground_glass">#A6F4EFE4</color>
+    <color name="glass_edge">#40FFFFFF</color>
+    <color name="dyn_ground">#F4EFE4</color>
+    <color name="dyn_ink">#16201F</color>
+    <color name="dyn_soft">#4A5250</color>
+    <color name="dyn_accent">#8A5D0B</color>
 </resources>

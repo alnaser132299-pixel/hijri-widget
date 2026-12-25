@@ -13,9 +13,14 @@ import android.os.Looper
 import android.text.format.DateUtils
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -48,6 +53,60 @@ class MainActivity : Activity() {
             watchForResult()
         }
         findViewById<Button>(R.id.add_widget).setOnClickListener { pinWidget() }
+        setUpExtras()
+    }
+
+    private fun setUpExtras() {
+        val methods = PrayerMethod.values()
+        val spinner = findViewById<Spinner>(R.id.prayer_method)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, methods.map { it.words })
+        spinner.setSelection(methods.indexOf(prefs.prayerMethod))
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (binding || methods[pos] == prefs.prayerMethod) return
+                prefs.prayerMethod = methods[pos]
+                changed()
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+        findViewById<Switch>(R.id.prayer_on).setOnCheckedChangeListener { _, on ->
+            if (binding) return@setOnCheckedChangeListener
+            prefs.prayerOn = on
+            if (on && prefs.lastPlace == null) Scheduler.refreshNow(this)
+            changed()
+        }
+        findViewById<Switch>(R.id.asr_hanafi).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.asrHanafi = on; changed() } }
+        findViewById<Switch>(R.id.occasions_on).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.occasionsOn = on; changed() } }
+        findViewById<Switch>(R.id.smart_taps).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.smartTaps = on; changed() } }
+        findViewById<Switch>(R.id.white_on).setOnCheckedChangeListener { _, on ->
+            if (binding) return@setOnCheckedChangeListener
+            if (on && !LockNote.allowed(this) && Build.VERSION.SDK_INT >= 33) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_WHITE)
+                return@setOnCheckedChangeListener
+            }
+            prefs.whiteDaysOn = on
+            show()
+        }
+        val wallpaper = findViewById<RadioButton>(R.id.theme_wallpaper)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            wallpaper.isEnabled = false
+            wallpaper.setText(R.string.theme_wallpaper_old)
+        }
+        findViewById<RadioGroup>(R.id.theme_group).setOnCheckedChangeListener { _, id ->
+            if (binding) return@setOnCheckedChangeListener
+            prefs.theme = when (id) {
+                R.id.theme_glass -> Theme.GLASS
+                R.id.theme_pattern -> Theme.PATTERN
+                R.id.theme_wallpaper -> Theme.WALLPAPER
+                else -> Theme.PAPER
+            }
+            changed()
+        }
+    }
+
+    private fun changed() {
+        WidgetRenderer.updateAll(this)
+        show()
     }
 
     override fun onResume() {
@@ -86,7 +145,22 @@ class MainActivity : Activity() {
         binding = true
         findViewById<Switch>(R.id.use_location).isChecked = prefs.useLocation && Locator.hasPermission(this)
         findViewById<Switch>(R.id.lock_note).isChecked = prefs.lockNote && LockNote.allowed(this)
+        findViewById<Switch>(R.id.prayer_on).isChecked = prefs.prayerOn
+        findViewById<Switch>(R.id.asr_hanafi).isChecked = prefs.asrHanafi
+        findViewById<Switch>(R.id.occasions_on).isChecked = prefs.occasionsOn
+        findViewById<Switch>(R.id.white_on).isChecked = prefs.whiteDaysOn && LockNote.allowed(this)
+        findViewById<Switch>(R.id.smart_taps).isChecked = prefs.smartTaps
+        findViewById<RadioGroup>(R.id.theme_group).check(
+            when (prefs.theme) {
+                Theme.GLASS -> R.id.theme_glass
+                Theme.PATTERN -> R.id.theme_pattern
+                Theme.WALLPAPER -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.id.theme_wallpaper else R.id.theme_paper
+                Theme.PAPER -> R.id.theme_paper
+            },
+        )
         binding = false
+        findViewById<View>(R.id.prayer_box).visibility = if (prefs.prayerOn) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.prayer_now).text = t.prayerText ?: ""
         findViewById<View>(R.id.city_box).alpha = if (prefs.useLocation) 0.6f else 1f
 
         val wx = prefs.weather
@@ -149,6 +223,10 @@ class MainActivity : Activity() {
                 freshPlace()
                 Scheduler.refreshNow(this)
             }
+            REQ_WHITE -> {
+                prefs.whiteDaysOn = granted
+                if (!granted) toast(R.string.notify_denied_white)
+            }
             REQ_NOTIFY -> {
                 prefs.lockNote = granted
                 if (granted) Scheduler.start(this) else toast(R.string.notify_denied)
@@ -182,5 +260,6 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_LOCATION = 1
         private const val REQ_NOTIFY = 3
+        private const val REQ_WHITE = 4
     }
 }
