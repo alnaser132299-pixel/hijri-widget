@@ -36,7 +36,7 @@ class WidgetPicturesTest {
         prayerText = if (extras) "العصر 3:04" else null,
         prayerAt = if (extras) System.currentTimeMillis() + 83 * 60_000L else null,
         occasion = if (extras) "رمضان بعد 52 يوماً" else null,
-        info = "هلال متزايد 28٪  ·  الشروق \u20666:14\u2069  ·  الغروب \u20665:27\u2069",
+        info = "إضاءة القمر\u00A028٪  ·  الشروق\u00A0\u20666:14\u2069  ·  الغروب\u00A0\u20665:27\u2069",
     )
 
     private fun themed(night: Boolean): Context {
@@ -135,7 +135,8 @@ class WidgetPicturesTest {
             )
             for (night in listOf(false, true)) for ((look, size) in bigCases) {
                 val c = themed(night)
-                val t = sample(true, 0.97, true, extras = true).copy(hijriText = "29 جمادى الآخرة")
+                // The longest month and the longest phase name.
+                val t = sample(true, 0.7, false, extras = true).copy(hijriText = "29 جمادى الآخرة")
                 val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
                 val view = WidgetRenderer.build(app, look, t, moon, prefs).apply(c, FrameLayout(c))
                 view.findViewById<android.widget.TextClock>(R.id.clock)?.text = "4:53"
@@ -231,6 +232,14 @@ class WidgetPicturesTest {
                 if (look == Look.LARGE) assertTrue("prayer row", view.findViewById<View>(R.id.prayer_row).visibility == View.GONE)
                 if (look == Look.WIDE) assertTrue("prayer text", view.findViewById<View>(R.id.prayer_text).visibility == View.GONE)
                 if (look == Look.WIDE) assertTrue("place", view.findViewById<View>(R.id.wx_place).visibility == View.VISIBLE)
+                // Wallpaper colours, then back to the plain look: the text colour must come back too.
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    prefs.theme = Theme.WALLPAPER
+                    WidgetRenderer.build(app, look, noExtras, moon, prefs).reapply(app, view)
+                    prefs.theme = Theme.PAPER
+                    WidgetRenderer.build(app, look, noExtras, moon, prefs).reapply(app, view)
+                    assertTrue("$look colour", view.findViewById<android.widget.TextView>(R.id.hijri).currentTextColor == app.getColor(R.color.ink))
+                }
             }
         } finally {
             prefs.theme = Theme.PAPER; prefs.showClock = true; prefs.prayerOn = false

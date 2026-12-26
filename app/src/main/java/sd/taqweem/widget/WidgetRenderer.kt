@@ -55,7 +55,7 @@ object WidgetRenderer {
         R.id.clock to R.color.dyn_ink, R.id.greg to R.color.dyn_soft, R.id.hijri to R.color.dyn_ink, R.id.year to R.color.dyn_soft,
         R.id.wx_text to R.color.dyn_ink, R.id.wx_place to R.color.dyn_soft, R.id.prayer_text to R.color.dyn_ink,
         R.id.prayer_in to R.color.dyn_soft, R.id.prayer_left to R.color.dyn_ink, R.id.occasion to R.color.dyn_accent,
-        R.id.info to R.color.dyn_soft, R.id.clock to R.color.dyn_ink,
+        R.id.info to R.color.dyn_soft,
     )
 
     /** The layout's own colours, for going back from the wallpaper colours. */
