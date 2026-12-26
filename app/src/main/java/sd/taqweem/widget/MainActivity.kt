@@ -54,6 +54,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
+        // So the person can tell which version they have, and compare it with the download page.
+        findViewById<TextView>(R.id.app_version).text = getString(R.string.app_version, "\u2066${BuildConfig.VERSION_NAME}\u2069")
 
         findViewById<ImageButton>(R.id.minus).setOnClickListener { changeAdjust(-1) }
         findViewById<ImageButton>(R.id.plus).setOnClickListener { changeAdjust(+1) }

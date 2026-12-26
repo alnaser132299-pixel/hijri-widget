@@ -87,5 +87,6 @@
     <string name="opacity_label">درجة تعتيم الخلفية</string>
     <string name="opacity_hint">لا تنزل عن الخُمس حتى يبقى النص مقروءاً فوق أي خلفية.</string>
     <string name="show_clock">إظهار الساعة في الأداة</string>
+    <string name="app_version">الإصدار %1$s</string>
     <string name="moon_opens_adjust">لمسه يفتح تصحيح التاريخ الهجري</string>
 </resources>

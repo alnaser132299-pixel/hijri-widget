@@ -19,6 +19,8 @@ class AppOpensTest {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
             s.onActivity { a ->
                 assertTrue(a.findViewById<android.widget.TextView>(R.id.today_hijri).text.isNotBlank())
+                // The version is shown so the person can tell which one they have.
+                assertTrue(a.findViewById<android.widget.TextView>(R.id.app_version).text.contains(BuildConfig.VERSION_NAME))
                 // The live preview holds the widget itself.
                 assertTrue(a.findViewById<android.widget.FrameLayout>(R.id.preview_box).childCount == 1)
             }
@@ -52,5 +54,17 @@ class AppOpensTest {
                 File(out, "settings-screen.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 90, it) }
             }
         }
+    }
+
+    /** The launcher icon as the phone draws it, for the review. */
+    @Test fun iconPicture() {
+        val c = InstrumentationRegistry.getInstrumentation().targetContext
+        val out = File(c.getExternalFilesDir(null), "widget-pictures").apply { mkdirs() }
+        val icon = c.getDrawable(R.mipmap.ic_launcher)!!
+        assertTrue(icon is android.graphics.drawable.AdaptiveIconDrawable)
+        val bmp = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
+        icon.setBounds(0, 0, 432, 432)
+        icon.draw(Canvas(bmp))
+        File(out, "launcher-icon.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
