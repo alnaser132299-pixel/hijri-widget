@@ -2,7 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <!-- A calendar page with a crescent: the Hijri calendar. Kept inside the 66dp safe zone. -->
-    <group android:pivotX="54" android:pivotY="56" android:scaleX="1.2" android:scaleY="1.2">
+    <group android:pivotX="54" android:pivotY="55.5" android:scaleX="1.05" android:scaleY="1.05">
         <group android:translateY="1.6">
             <path android:fillColor="#000000" android:fillAlpha="0.25" android:pathData="M38 36h32a6 6 0 0 1 6 6v32a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v-32a6 6 0 0 1 6 -6z" />
         </group>
