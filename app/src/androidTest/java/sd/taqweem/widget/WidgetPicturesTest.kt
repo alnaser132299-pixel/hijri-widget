@@ -222,6 +222,7 @@ class WidgetPicturesTest {
                 prefs.theme = Theme.PATTERN; prefs.showClock = false; prefs.prayerOn = true
                 val view = WidgetRenderer.build(app, look, t, moon, prefs).apply(app, FrameLayout(app))
                 assertTrue(view.findViewById<View>(R.id.ornament).visibility == View.VISIBLE)
+                assertTrue("$look prayer shown", view.findViewById<View>(R.id.prayer_text).visibility == View.VISIBLE)
                 prefs.theme = Theme.PAPER; prefs.showClock = true
                 val noExtras = t.copy(prayerText = null, prayerAt = null, occasion = null)
                 WidgetRenderer.build(app, look, noExtras, moon, prefs).reapply(app, view)

@@ -99,12 +99,8 @@ object WidgetRenderer {
         v.setViewVisibility(R.id.wx_place, View.VISIBLE)
         if (showPrayer) {
             // Wide: the prayer takes the place name's line under the weather. Large: a line of its own.
-            if (look == Look.WIDE) {
-                v.setViewVisibility(R.id.wx_place, View.GONE)
-                v.setViewVisibility(R.id.prayer_text, View.VISIBLE)
-            } else {
-                v.setViewVisibility(R.id.prayer_row, View.VISIBLE)
-            }
+            if (look == Look.WIDE) v.setViewVisibility(R.id.wx_place, View.GONE) else v.setViewVisibility(R.id.prayer_row, View.VISIBLE)
+            v.setViewVisibility(R.id.prayer_text, View.VISIBLE)
             v.setTextViewText(R.id.prayer_text, t.prayerText)
             val at = t.prayerAt
             // A live countdown only where an exact alarm moves it on at the adhan; otherwise just the time.
