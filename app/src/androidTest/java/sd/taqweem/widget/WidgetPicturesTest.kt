@@ -126,6 +126,31 @@ class WidgetPicturesTest {
             }
             prefs.showClock = true
             prefs.opacity = 100
+            // Large text, each look at the smallest size it is used for.
+            prefs.bigText = true
+            val bigCases = listOf(
+                Look.SMALL to (110 to 110),
+                Look.WIDE to (Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.wideMinHeight(0, true).toInt()),
+                Look.LARGE to (Sizing.WIDE_MIN_WIDTH.toInt() to Sizing.largeMinHeight(2, true).toInt()),
+            )
+            for (night in listOf(false, true)) for ((look, size) in bigCases) {
+                val c = themed(night)
+                val t = sample(true, 0.97, true, extras = true).copy(hijriText = "29 جمادى الآخرة")
+                val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
+                val view = WidgetRenderer.build(app, look, t, moon, prefs).apply(c, FrameLayout(c))
+                view.findViewById<android.widget.TextClock>(R.id.clock)?.text = "4:53"
+                val w = (size.first * d).toInt()
+                val h = (size.second * d).toInt()
+                val content = view.findViewById<View>(R.id.content)
+                content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                if (content.measuredHeight > h) tooTall += "BIG $look ${if (night) "dark" else "light"} at ${size.first}x${size.second}dp needs ${content.measuredHeight / d}dp"
+                view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, w, h)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(bmp))
+                File(out, "big-${look.name.lowercase()}-${size.first}x${size.second}-${if (night) "dark" else "light"}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            prefs.bigText = false
             for (night in listOf(false, true)) for ((look, size, theme) in cases) {
                 prefs.theme = theme
                 val c = themed(night)
@@ -153,6 +178,7 @@ class WidgetPicturesTest {
             prefs.theme = Theme.PAPER
             prefs.showClock = true
             prefs.opacity = 100
+            prefs.bigText = false
         }
         assertTrue("Cut off: " + tooTall.joinToString("; "), tooTall.isEmpty())
     }
@@ -183,5 +209,30 @@ class WidgetPicturesTest {
         assertTrue(UmmAlQura.toHijri(ramadan) == HDate(1447, 9, 1))
         assertTrue(UmmAlQura.toHijri(muharram) == HDate(1448, 1, 1))
         assertTrue(UmmAlQura.toEpochDay(HDate(1447, 9, 1)) == ramadan)
+    }
+
+    /** A launcher may keep the last views and apply only the new picture's changes: every setting must still go back. */
+    @Test fun settingsGoBackWhenViewsAreReused() {
+        val prefs = Prefs(app)
+        val d = app.resources.displayMetrics.density
+        val t = sample(true, 0.5, true, extras = true)
+        val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
+        try {
+            for (look in listOf(Look.WIDE, Look.LARGE)) {
+                prefs.theme = Theme.PATTERN; prefs.showClock = false; prefs.prayerOn = true
+                val view = WidgetRenderer.build(app, look, t, moon, prefs).apply(app, FrameLayout(app))
+                assertTrue(view.findViewById<View>(R.id.ornament).visibility == View.VISIBLE)
+                prefs.theme = Theme.PAPER; prefs.showClock = true
+                val noExtras = t.copy(prayerText = null, prayerAt = null, occasion = null)
+                WidgetRenderer.build(app, look, noExtras, moon, prefs).reapply(app, view)
+                assertTrue("$look ornament", view.findViewById<View>(R.id.ornament).visibility == View.GONE)
+                assertTrue("$look clock", view.findViewById<View>(R.id.clock).visibility == View.VISIBLE)
+                if (look == Look.LARGE) assertTrue("prayer row", view.findViewById<View>(R.id.prayer_row).visibility == View.GONE)
+                if (look == Look.WIDE) assertTrue("prayer text", view.findViewById<View>(R.id.prayer_text).visibility == View.GONE)
+                if (look == Look.WIDE) assertTrue("place", view.findViewById<View>(R.id.wx_place).visibility == View.VISIBLE)
+            }
+        } finally {
+            prefs.theme = Theme.PAPER; prefs.showClock = true; prefs.prayerOn = false
+        }
     }
 }

@@ -122,6 +122,7 @@ class MainActivity : Activity() {
 
     private fun setUpLook() {
         findViewById<Switch>(R.id.show_clock).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.showClock = on; changed() } }
+        findViewById<Switch>(R.id.big_text).setOnCheckedChangeListener { _, on -> if (!binding) { prefs.bigText = on; changed() } }
         findViewById<SeekBar>(R.id.opacity).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -274,6 +275,7 @@ class MainActivity : Activity() {
         findViewById<Switch>(R.id.white_on).isChecked = prefs.whiteDaysOn && LockNote.allowed(this)
         findViewById<Switch>(R.id.smart_taps).isChecked = prefs.smartTaps
         findViewById<Switch>(R.id.show_clock).isChecked = prefs.showClock
+        findViewById<Switch>(R.id.big_text).isChecked = prefs.bigText
         findViewById<SeekBar>(R.id.opacity).progress = prefs.opacity
         opacityText(prefs.opacity)
         findViewById<RadioGroup>(R.id.theme_group).check(
@@ -389,7 +391,7 @@ class MainActivity : Activity() {
         const val FOCUS_ADJUST = "adjust"
         /** Saved by the background update when it has finished, with or without new weather. */
         private val DONE_KEYS = setOf("last_run")
-        private val OWN_KEYS = setOf("opacity", "show_clock", "theme", "smart_taps", "occasions_on", "prayer_on", "prayer_method", "asr_hanafi")
+        private val OWN_KEYS = setOf("opacity", "show_clock", "big_text", "theme", "smart_taps", "occasions_on", "prayer_on", "prayer_method", "asr_hanafi")
         private const val REQ_LOCATION = 1
         private const val REQ_NOTIFY = 3
         private const val REQ_WHITE = 4

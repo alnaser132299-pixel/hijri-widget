@@ -33,19 +33,20 @@ object WidgetRenderer {
         val wideRows = 0 // the wide size puts an optional line where the place name was, so it never grows
         // The large size always has the prayer line or, with prayers off, the moon and sun line in its place.
         val largeRows = Sizing.largeRows(true, t.occasion != null)
+        val big = prefs.bigText
         val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             RemoteViews(
                 mapOf(
                     SizeF(100f, 100f) to build(c, Look.SMALL, t, moon, prefs),
-                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.wideMinHeight(wideRows)) to build(c, Look.WIDE, t, moon, prefs),
-                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.largeMinHeight(largeRows)) to build(c, Look.LARGE, t, moon, prefs),
+                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.wideMinHeight(wideRows, big)) to build(c, Look.WIDE, t, moon, prefs),
+                    SizeF(Sizing.WIDE_MIN_WIDTH, Sizing.largeMinHeight(largeRows, big)) to build(c, Look.LARGE, t, moon, prefs),
                 ),
             )
         } else {
             val o = mgr.getAppWidgetOptions(id)
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110).toFloat()
             val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110).toFloat()
-            build(c, Sizing.lookFor(w, h, wideRows, largeRows), t, moon, prefs)
+            build(c, Sizing.lookFor(w, h, wideRows, largeRows, big), t, moon, prefs)
         }
         mgr.updateAppWidget(id, views)
     }
@@ -54,26 +55,48 @@ object WidgetRenderer {
         R.id.clock to R.color.dyn_ink, R.id.greg to R.color.dyn_soft, R.id.hijri to R.color.dyn_ink, R.id.year to R.color.dyn_soft,
         R.id.wx_text to R.color.dyn_ink, R.id.wx_place to R.color.dyn_soft, R.id.prayer_text to R.color.dyn_ink,
         R.id.prayer_in to R.color.dyn_soft, R.id.prayer_left to R.color.dyn_ink, R.id.occasion to R.color.dyn_accent,
-        R.id.info to R.color.dyn_soft,
+        R.id.info to R.color.dyn_soft, R.id.clock to R.color.dyn_ink,
     )
 
-    private fun theme(c: Context, v: RemoteViews, theme: Theme, opacity: Int) {
+    /** The layout's own colours, for going back from the wallpaper colours. */
+    private fun plainColours(look: Look) = listOf(
+        R.id.hijri to R.color.ink, R.id.year to R.color.soft, R.id.greg to R.color.soft, R.id.clock to R.color.ink,
+        R.id.wx_text to R.color.ink, R.id.wx_place to R.color.soft, R.id.info to R.color.soft, R.id.occasion to R.color.accent,
+        R.id.prayer_in to R.color.soft,
+        R.id.prayer_text to if (look == Look.WIDE) R.color.accent else R.color.ink,
+        R.id.prayer_left to if (look == Look.WIDE) R.color.soft else R.color.ink,
+    )
+
+    /**
+     * Every look sets every part it touches, every time: a launcher can keep the views of the last
+     * picture and apply only the new changes, so a part left unset would stay as it was.
+     */
+    private fun theme(c: Context, v: RemoteViews, look: Look, theme: Theme, opacity: Int) {
         // The background is an image, so the person's see-through level applies to every look.
         v.setInt(R.id.bg, "setImageAlpha", (opacity.coerceIn(0, 100) * 255 + 50) / 100)
-        when (theme) {
-            Theme.PAPER -> Unit
-            Theme.GLASS -> v.setImageViewResource(R.id.bg, R.drawable.widget_bg_glass)
-            Theme.PATTERN -> v.setViewVisibility(R.id.ornament, View.VISIBLE)
-            Theme.WALLPAPER -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                v.setImageViewResource(R.id.bg, R.drawable.widget_bg_dynamic)
-                // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
-                for ((id, color) in TEXTS) v.setColorStateList(id, "setTextColor", color)
-            }
+        val wallpaper = theme == Theme.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        v.setImageViewResource(
+            R.id.bg,
+            when {
+                theme == Theme.GLASS -> R.drawable.widget_bg_glass
+                wallpaper -> R.drawable.widget_bg_dynamic
+                else -> R.drawable.widget_bg
+            },
+        )
+        v.setViewVisibility(R.id.ornament, if (theme == Theme.PATTERN) View.VISIBLE else View.GONE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
+            for ((id, color) in if (wallpaper) TEXTS else plainColours(look)) v.setColorStateList(id, "setTextColor", color)
         }
     }
 
     private fun extras(c: Context, v: RemoteViews, look: Look, t: Today) {
         val showPrayer = t.prayerText != null
+        // Start from everything off, then turn on what's wanted (see theme()).
+        for (id in listOf(R.id.prayer_row, R.id.prayer_text, R.id.prayer_in, R.id.prayer_left, R.id.info, R.id.occasion)) {
+            v.setViewVisibility(id, View.GONE)
+        }
+        v.setViewVisibility(R.id.wx_place, View.VISIBLE)
         if (showPrayer) {
             // Wide: the prayer takes the place name's line under the weather. Large: a line of its own.
             if (look == Look.WIDE) {
@@ -117,19 +140,26 @@ object WidgetRenderer {
     }
 
     internal fun build(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap, prefs: Prefs = Prefs(c)): RemoteViews {
-        val v = buildBase(c, look, t, moon)
-        if (!prefs.showClock) v.setViewVisibility(R.id.clock, View.GONE)
-        theme(c, v, prefs.theme, prefs.opacity)
+        val v = buildBase(c, look, t, moon, prefs.bigText)
+        v.setViewVisibility(R.id.clock, if (prefs.showClock) View.VISIBLE else View.GONE)
+        theme(c, v, look, prefs.theme, prefs.opacity)
         if (look != Look.SMALL) extras(c, v, look, t)
-        if (prefs.smartTaps) taps(c, v, look)
+        if (prefs.smartTaps) {
+            taps(c, v, look)
+        } else {
+            // Back to opening the app, so turning smart taps off takes effect at once.
+            val app = openApp(c)
+            for (id in listOf(R.id.clock, R.id.greg, R.id.hijri, R.id.year)) v.setOnClickPendingIntent(id, app)
+            if (look != Look.SMALL) v.setOnClickPendingIntent(R.id.wx_row, app)
+        }
         return v
     }
 
-    private fun buildBase(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap): RemoteViews {
+    private fun buildBase(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap, big: Boolean): RemoteViews {
         val layout = when (look) {
-            Look.SMALL -> R.layout.widget_small
-            Look.WIDE -> R.layout.widget_wide
-            Look.LARGE -> R.layout.widget_large
+            Look.SMALL -> if (big) R.layout.widget_small_big else R.layout.widget_small
+            Look.WIDE -> if (big) R.layout.widget_wide_big else R.layout.widget_wide
+            Look.LARGE -> if (big) R.layout.widget_large_big else R.layout.widget_large
         }
         val v = RemoteViews(c.packageName, layout)
         v.setTextViewText(R.id.greg, t.gregText)
@@ -146,7 +176,8 @@ object WidgetRenderer {
             return v
         }
         v.setTextViewText(R.id.hijri, t.hijriText)
-        v.setTextViewText(R.id.year, t.yearText)
+        // The moon's phase named beside the year, so the round moon isn't taken for a sun.
+        v.setTextViewText(R.id.year, "${t.yearText}  ·  ${t.moon.name}")
 
         val wx = t.weather
         if (wx != null) {

@@ -436,7 +436,7 @@
             <FrameLayout
                 android:id="@+id/preview_box"
                 android:layout_width="match_parent"
-                android:layout_height="168dp"
+                android:layout_height="184dp"
                 android:background="@drawable/preview_backdrop"
                 android:contentDescription="@string/preview_desc"
                 android:importantForAccessibility="yes"
@@ -521,6 +521,18 @@
                 android:text="@string/show_clock"
                 android:textColor="@color/ink"
                 android:textSize="16sp" />
+            <Switch
+                android:id="@+id/big_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/big_text"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView
+                style="@style/Hint"
+                android:layout_marginTop="0dp"
+                android:text="@string/big_text_hint" />
         </LinearLayout>
 
         <Button

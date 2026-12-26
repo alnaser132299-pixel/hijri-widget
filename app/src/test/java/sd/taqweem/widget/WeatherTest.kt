@@ -76,5 +76,10 @@ class WeatherTest {
         // optional lines need more height before the next size is used
         assertEquals(Look.WIDE, Sizing.lookFor(320f, 300f, largeRows = 2))
         assertEquals(Look.LARGE, Sizing.lookFor(320f, 320f, largeRows = 2))
+        // Large text needs more room before each bigger size is used.
+        assertEquals(Look.SMALL, Sizing.lookFor(320f, 140f, big = true))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 152f, big = true))
+        assertEquals(Look.WIDE, Sizing.lookFor(320f, 300f, big = true))
+        assertEquals(Look.LARGE, Sizing.lookFor(320f, 314f, big = true))
     }
 }

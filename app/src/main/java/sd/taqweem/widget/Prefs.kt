@@ -143,6 +143,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("show_clock", true)
         set(v) = p.edit().putBoolean("show_clock", v).apply()
 
+    /** Larger dates and weather on the widget, for easier reading. */
+    var bigText: Boolean
+        get() = p.getBoolean("big_text", false)
+        set(v) = p.edit().putBoolean("big_text", v).apply()
+
     /** How solid the widget's background is, 20 to 100 (below that the text can't be read over a light wallpaper). */
     var opacity: Int
         get() = p.getInt("opacity", 100).coerceIn(MIN_OPACITY, 100)
