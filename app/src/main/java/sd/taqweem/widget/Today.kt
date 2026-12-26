@@ -67,7 +67,7 @@ data class Today(
             return "\u2066${num(hh, l)}:${num(mm, l).padStart(2, num(0, l)[0])}\u2069"
         }
 
-        /** "إضاءة القمر ٩٨٪ · الشروق ٦:١٤ · الغروب ٥:٢٧", worked out on the phone. */
+        /** "إضاءة القمر ٩٨٪" then, on a second line, "الشروق ٦:١٤ · الغروب ٥:٢٧"; worked out on the phone. */
         fun info(c: Context, prefs: Prefs, now: Long, moon: MoonPhase, l: ULocale): String {
             // Each label is kept on the same line as its value. The moon's name is on the year line already.
             val parts = mutableListOf("${c.getString(R.string.moon_lit)}\u00A0${num((moon.lit * 100).toInt(), l)}٪")

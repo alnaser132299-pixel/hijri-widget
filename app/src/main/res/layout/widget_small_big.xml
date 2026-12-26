@@ -59,7 +59,7 @@
                     android:fontFamily="sans-serif"
                     android:maxLines="1"
                     android:textColor="@color/soft"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
                 <TextView
                     android:id="@+id/greg"
                     android:layout_width="match_parent"
@@ -68,7 +68,7 @@
                     android:fontFamily="sans-serif"
                     android:maxLines="1"
                     android:textColor="@color/soft"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/moon_box"
