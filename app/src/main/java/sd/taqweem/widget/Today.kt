@@ -82,7 +82,8 @@ data class Today(
                     parts += "${c.getString(R.string.sunset)}\u00A0${clockText(c, it.maghrib, l)}"
                 }
             }
-            return parts.joinToString("  ·  ")
+            // The moon on the first line, sunrise and sunset together on the second (the large size shows two lines).
+            return parts.first() + if (parts.size > 1) "\n" + parts.drop(1).joinToString("  ·  ") else ""
         }
 
         fun now(c: Context): Today {

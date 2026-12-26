@@ -36,7 +36,7 @@ class WidgetPicturesTest {
         prayerText = if (extras) "العصر 3:04" else null,
         prayerAt = if (extras) System.currentTimeMillis() + 83 * 60_000L else null,
         occasion = if (extras) "رمضان بعد 52 يوماً" else null,
-        info = "إضاءة القمر\u00A028٪  ·  الشروق\u00A0\u20666:14\u2069  ·  الغروب\u00A0\u20665:27\u2069",
+        info = "إضاءة القمر\u00A028٪\nالشروق\u00A0\u20666:14\u2069  ·  الغروب\u00A0\u20665:27\u2069",
     )
 
     private fun themed(night: Boolean): Context {
