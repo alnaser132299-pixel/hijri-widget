@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's colours, set by the colour theme the person picks. The widget sets its own in code. -->
+    <attr name="pInk" format="color" />
+    <attr name="pSoft" format="color" />
+    <attr name="pAccent" format="color" />
+    <attr name="pGround" format="color" />
+    <attr name="pCard" format="color" />
+    <attr name="pLine" format="color" />
+    <attr name="pKey" format="color" />
+    <attr name="pKeyInk" format="color" />
+</resources>

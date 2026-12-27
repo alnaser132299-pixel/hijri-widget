@@ -9,6 +9,14 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/soft</item>
+        <item name="pInk">@color/ink</item>
+        <item name="pSoft">@color/soft</item>
+        <item name="pAccent">@color/accent</item>
+        <item name="pGround">@color/ground</item>
+        <item name="pCard">@color/card</item>
+        <item name="pLine">@color/line</item>
+        <item name="pKey">@color/key</item>
+        <item name="pKeyInk">@color/key_ink</item>
     </style>
     <style name="AppTheme" parent="AppTheme.Base" />
 </resources>

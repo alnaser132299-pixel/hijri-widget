@@ -245,4 +245,41 @@ class WidgetPicturesTest {
             prefs.theme = Theme.PAPER; prefs.showClock = true; prefs.prayerOn = false
         }
     }
+
+    /** Every colour theme, light and dark, plain and glass, for the review. */
+    @Test fun palettesPictures() {
+        val out = File(app.getExternalFilesDir(null), "widget-pictures").apply { mkdirs() }
+        val prefs = Prefs(app)
+        val d = app.resources.displayMetrics.density
+        val t = sample(true, 0.62, true, extras = true)
+        val moon = MoonPainter.litPart((64 * d).toInt(), t.moon)
+        try {
+            for (p in Palette.values()) for (style in listOf(Theme.PAPER, Theme.GLASS)) for (night in listOf(false, true)) {
+                prefs.palette = p
+                prefs.theme = style
+                val c = themed(night)
+                val view = WidgetRenderer.build(c, Look.WIDE, t, moon, prefs).apply(c, FrameLayout(c))
+                view.findViewById<android.widget.TextClock>(R.id.clock)?.text = "4:53"
+                val w = (330 * d).toInt()
+                val h = (170 * d).toInt()
+                view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, w, h)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                Canvas(bmp).apply { drawColor(0xFF6E8B8A.toInt()) }.also { view.draw(it) }
+                File(out, "palette-${p.name.lowercase()}-${style.name.lowercase()}-${if (night) "dark" else "light"}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            // Back from a colour theme to the first one: the text colour comes back too.
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                prefs.theme = Theme.PAPER
+                prefs.palette = Palette.MAROON
+                val view = WidgetRenderer.build(app, Look.WIDE, t, moon, prefs).apply(app, FrameLayout(app))
+                prefs.palette = Palette.EMERALD
+                WidgetRenderer.build(app, Look.WIDE, t, moon, prefs).reapply(app, view)
+                assertTrue(view.findViewById<android.widget.TextView>(R.id.hijri).currentTextColor == app.getColor(R.color.ink))
+            }
+        } finally {
+            prefs.palette = Palette.EMERALD
+            prefs.theme = Theme.PAPER
+        }
+    }
 }

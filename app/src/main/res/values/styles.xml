@@ -9,22 +9,107 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/soft</item>
+        <item name="pInk">@color/ink</item>
+        <item name="pSoft">@color/soft</item>
+        <item name="pAccent">@color/accent</item>
+        <item name="pGround">@color/ground</item>
+        <item name="pCard">@color/card</item>
+        <item name="pLine">@color/line</item>
+        <item name="pKey">@color/key</item>
+        <item name="pKeyInk">@color/key_ink</item>
     </style>
 
     <style name="AppTheme" parent="AppTheme.Base" />
 
+    <style name="AppTheme.Navy" parent="AppTheme">
+        <item name="pInk">@color/navy_ink</item>
+        <item name="pSoft">@color/navy_soft</item>
+        <item name="pAccent">@color/navy_accent</item>
+        <item name="pGround">@color/navy_ground</item>
+        <item name="pCard">@color/navy_card</item>
+        <item name="pLine">@color/navy_line</item>
+        <item name="pKey">@color/navy_key</item>
+        <item name="android:colorPrimary">@color/navy_accent</item>
+        <item name="android:colorAccent">@color/navy_accent</item>
+        <item name="android:windowBackground">@color/navy_ground</item>
+        <item name="android:statusBarColor">@color/navy_ground</item>
+        <item name="android:navigationBarColor">@color/navy_ground</item>
+        <item name="android:textColorPrimary">@color/navy_ink</item>
+        <item name="android:textColorSecondary">@color/navy_soft</item>
+        <item name="pKeyInk">@color/navy_ink</item>
+    </style>
+
+    <style name="AppTheme.Sand" parent="AppTheme">
+        <item name="pInk">@color/sand_ink</item>
+        <item name="pSoft">@color/sand_soft</item>
+        <item name="pAccent">@color/sand_accent</item>
+        <item name="pGround">@color/sand_ground</item>
+        <item name="pCard">@color/sand_card</item>
+        <item name="pLine">@color/sand_line</item>
+        <item name="pKey">@color/sand_key</item>
+        <item name="android:colorPrimary">@color/sand_accent</item>
+        <item name="android:colorAccent">@color/sand_accent</item>
+        <item name="android:windowBackground">@color/sand_ground</item>
+        <item name="android:statusBarColor">@color/sand_ground</item>
+        <item name="android:navigationBarColor">@color/sand_ground</item>
+        <item name="android:textColorPrimary">@color/sand_ink</item>
+        <item name="android:textColorSecondary">@color/sand_soft</item>
+        <item name="pKeyInk">@color/sand_ink</item>
+    </style>
+
+    <style name="AppTheme.Black" parent="AppTheme">
+        <item name="pInk">@color/black_ink</item>
+        <item name="pSoft">@color/black_soft</item>
+        <item name="pAccent">@color/black_accent</item>
+        <item name="pGround">@color/black_ground</item>
+        <item name="pCard">@color/black_card</item>
+        <item name="pLine">@color/black_line</item>
+        <item name="pKey">@color/black_key</item>
+        <item name="android:colorPrimary">@color/black_accent</item>
+        <item name="android:colorAccent">@color/black_accent</item>
+        <item name="android:windowBackground">@color/black_ground</item>
+        <item name="android:statusBarColor">@color/black_ground</item>
+        <item name="android:navigationBarColor">@color/black_ground</item>
+        <item name="android:textColorPrimary">@color/black_ink</item>
+        <item name="android:textColorSecondary">@color/black_soft</item>
+        <item name="pKeyInk">@color/black_ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="AppTheme.Maroon" parent="AppTheme">
+        <item name="pInk">@color/maroon_ink</item>
+        <item name="pSoft">@color/maroon_soft</item>
+        <item name="pAccent">@color/maroon_accent</item>
+        <item name="pGround">@color/maroon_ground</item>
+        <item name="pCard">@color/maroon_card</item>
+        <item name="pLine">@color/maroon_line</item>
+        <item name="pKey">@color/maroon_key</item>
+        <item name="android:colorPrimary">@color/maroon_accent</item>
+        <item name="android:colorAccent">@color/maroon_accent</item>
+        <item name="android:windowBackground">@color/maroon_ground</item>
+        <item name="android:statusBarColor">@color/maroon_ground</item>
+        <item name="android:navigationBarColor">@color/maroon_ground</item>
+        <item name="android:textColorPrimary">@color/maroon_ink</item>
+        <item name="android:textColorSecondary">@color/maroon_soft</item>
+        <item name="pKeyInk">@color/maroon_ink</item>
+    </style>
+
+
     <style name="Section" parent="SectionBase" />
+
+    <!-- Below Android 8.1 there's no light navigation bar to turn off. -->
+    <style name="AppTheme.Black.Bars" parent="AppTheme.Black" />
 
     <style name="SectionBase">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">24dp</item>
         <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">?attr/pInk</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">17sp</item>
         <item name="android:drawablePadding">8dp</item>
-        <item name="android:drawableTint">@color/accent</item>
+        <item name="android:drawableTint">?attr/pAccent</item>
         <item name="android:gravity">center_vertical|start</item>
     </style>
 
@@ -32,7 +117,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">6dp</item>
-        <item name="android:textColor">@color/soft</item>
+        <item name="android:textColor">?attr/pSoft</item>
         <item name="android:textSize">13sp</item>
         <item name="android:lineSpacingMultiplier">1.2</item>
     </style>

@@ -51,6 +51,7 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Prefs(this).palette.style) // the colour theme the person picked
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs(this)
@@ -72,8 +73,10 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.refresh).setOnClickListener { refresh() }
         findViewById<ImageButton>(R.id.refresh_top).setOnClickListener { refresh() }
         findViewById<Button>(R.id.add_widget).setOnClickListener { pinWidget() }
+        findViewById<Button>(R.id.compare).setOnClickListener { startActivity(Intent(this, CompareActivity::class.java)) }
         setUpExtras()
         setUpLook()
+        setUpPalettes()
         if (savedInstanceState == null) focus(intent)
     }
 
@@ -118,6 +121,55 @@ class MainActivity : Activity() {
             isEnabled = !refreshing
             setText(if (refreshing) R.string.refreshing else R.string.refresh_now)
         }
+    }
+
+    /** One choice per colour theme, each with a small swatch of its own colours. */
+    private fun setUpPalettes() {
+        val group = findViewById<RadioGroup>(R.id.palette_group)
+        val d = resources.displayMetrics.density
+        for (p in Palette.values()) {
+            val b = RadioButton(this)
+            b.id = View.generateViewId()
+            b.tag = p
+            b.text = p.words
+            b.textSize = 16f
+            b.setTextColor(themeColor(R.attr.pInk))
+            b.minHeight = (48 * d).toInt()
+            b.compoundDrawablePadding = (10 * d).toInt()
+            b.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, swatch(p), null)
+            group.addView(b, RadioGroup.LayoutParams(RadioGroup.LayoutParams.MATCH_PARENT, RadioGroup.LayoutParams.WRAP_CONTENT))
+            if (p == prefs.palette) b.isChecked = true
+        }
+        group.setOnCheckedChangeListener { g, id ->
+            if (binding) return@setOnCheckedChangeListener
+            val p = g.findViewById<View>(id)?.tag as? Palette ?: return@setOnCheckedChangeListener
+            if (p == prefs.palette) return@setOnCheckedChangeListener
+            prefs.palette = p
+            WidgetRenderer.updateAll(this)
+            recreate() // the app's own colours change too
+        }
+    }
+
+    /** Two dots: the theme's background and its accent. */
+    private fun swatch(p: Palette): android.graphics.drawable.Drawable {
+        val d = resources.displayMetrics.density
+        val size = (22 * d).toInt()
+        fun dot(color: Int) = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(color)
+            setStroke((1 * d).toInt(), 0x33888888)
+            setSize(size, size)
+        }
+        val bg = (getDrawable(p.bg) as? android.graphics.drawable.GradientDrawable)?.color?.defaultColor ?: 0
+        return android.graphics.drawable.LayerDrawable(arrayOf(dot(bg), dot(getColor(p.accent)))).apply {
+            setLayerInsetRelative(1, size / 2, size / 4, 0, size / 4)
+            setLayerSize(1, size / 2, size / 2)
+        }
+    }
+
+    private fun themeColor(attr: Int): Int {
+        val a = obtainStyledAttributes(intArrayOf(attr))
+        try { return a.getColor(0, 0) } finally { a.recycle() }
     }
 
     private fun setUpLook() {
@@ -224,6 +276,8 @@ class MainActivity : Activity() {
         super.onResume()
         prefs.listen(saved)
         freshPlace()
+        // Opening the app reads the weather again if it's more than ten minutes old.
+        if (System.currentTimeMillis() - (prefs.weather?.fetchedAt ?: 0L) > 10 * 60_000L) Scheduler.refreshNow(this)
         // The person may have just allowed exact alarms in the system settings.
         WidgetRenderer.updateAll(this)
         show()
@@ -308,7 +362,7 @@ class MainActivity : Activity() {
             if (last != null) text = getString(
                 R.string.weather_updated,
                 DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
-            )
+            ) + "\n" + getString(R.string.weather_source, prefs.provider.words)
         }
         // After the screen is drawn, so opening the app isn't slowed down by it.
         findViewById<View>(R.id.preview_box).post { if (!isFinishing) preview(t) }

@@ -58,35 +58,40 @@ object WidgetRenderer {
         R.id.info to R.color.dyn_soft,
     )
 
-    /** The layout's own colours, for going back from the wallpaper colours. */
-    private fun plainColours(look: Look) = listOf(
-        R.id.hijri to R.color.ink, R.id.year to R.color.soft, R.id.greg to R.color.soft, R.id.clock to R.color.ink,
-        R.id.wx_text to R.color.ink, R.id.wx_place to R.color.soft, R.id.info to R.color.soft, R.id.occasion to R.color.accent,
-        R.id.prayer_in to R.color.soft,
-        R.id.prayer_text to if (look == Look.WIDE) R.color.accent else R.color.ink,
-        R.id.prayer_left to if (look == Look.WIDE) R.color.soft else R.color.ink,
+    /** The colour theme's text colours, in the same places as the layout's own. */
+    private fun plainColours(look: Look, p: Palette) = listOf(
+        R.id.hijri to p.ink, R.id.year to p.soft, R.id.greg to p.soft, R.id.clock to p.ink,
+        R.id.wx_text to p.ink, R.id.wx_place to p.soft, R.id.info to p.soft, R.id.occasion to p.accent,
+        R.id.prayer_in to p.soft,
+        R.id.prayer_text to if (look == Look.WIDE) p.accent else p.ink,
+        R.id.prayer_left to if (look == Look.WIDE) p.soft else p.ink,
     )
 
     /**
      * Every look sets every part it touches, every time: a launcher can keep the views of the last
      * picture and apply only the new changes, so a part left unset would stay as it was.
      */
-    private fun theme(c: Context, v: RemoteViews, look: Look, theme: Theme, opacity: Int) {
+    private fun theme(c: Context, v: RemoteViews, look: Look, theme: Theme, opacity: Int, palette: Palette) {
         // The background is an image, so the person's see-through level applies to every look.
         v.setInt(R.id.bg, "setImageAlpha", (opacity.coerceIn(0, 100) * 255 + 50) / 100)
         val wallpaper = theme == Theme.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         v.setImageViewResource(
             R.id.bg,
             when {
-                theme == Theme.GLASS -> R.drawable.widget_bg_glass
+                theme == Theme.GLASS -> palette.glass
                 wallpaper -> R.drawable.widget_bg_dynamic
-                else -> R.drawable.widget_bg
+                else -> palette.bg
             },
         )
         v.setViewVisibility(R.id.ornament, if (theme == Theme.PATTERN) View.VISIBLE else View.GONE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
-            for ((id, color) in if (wallpaper) TEXTS else plainColours(look)) v.setColorStateList(id, "setTextColor", color)
+            for ((id, color) in if (wallpaper) TEXTS else plainColours(look, palette)) v.setColorStateList(id, "setTextColor", color)
+            v.setColorStateList(R.id.btn_refresh, "setBackgroundTintList", if (wallpaper) R.color.dyn_ground else palette.key)
+            v.setColorStateList(R.id.btn_refresh, "setImageTintList", if (wallpaper) R.color.dyn_ink else palette.ink)
+        } else {
+            // Older Android: the colours are read now, in the phone's current light or dark mode.
+            for ((id, color) in plainColours(look, palette)) v.setTextColor(id, c.getColor(color))
         }
     }
 
@@ -138,7 +143,7 @@ object WidgetRenderer {
     internal fun build(c: Context, look: Look, t: Today, moon: android.graphics.Bitmap, prefs: Prefs = Prefs(c)): RemoteViews {
         val v = buildBase(c, look, t, moon, prefs.bigText)
         v.setViewVisibility(R.id.clock, if (prefs.showClock) View.VISIBLE else View.GONE)
-        theme(c, v, look, prefs.theme, prefs.opacity)
+        theme(c, v, look, prefs.theme, prefs.opacity, prefs.palette)
         if (look != Look.SMALL) extras(c, v, look, t)
         if (prefs.smartTaps) {
             taps(c, v, look)

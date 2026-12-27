@@ -41,6 +41,19 @@ data class DayForecast(val date: String, val code: Int, val high: Int, val low: 
     val sky: Sky get() = Sky.of(code)
 }
 
+/** The free weather sources the person can pick from, after comparing them on their phone. */
+enum class Provider(val id: String, val words: String) {
+    AUTO("best_match", "تلقائي"),
+    ECMWF("ecmwf_ifs025", "النموذج الأوروبي"),
+    GFS("gfs_seamless", "النموذج الأمريكي"),
+    ICON("icon_seamless", "النموذج الألماني"),
+    MET("met_norway", "الأرصاد النرويجية (Yr)");
+
+    companion object {
+        fun of(id: String?) = values().firstOrNull { it.id == id } ?: AUTO
+    }
+}
+
 /** Where the weather comes from. A different provider only needs another implementation. */
 interface WeatherSource {
     val creditName: String
@@ -91,5 +104,63 @@ object OpenMeteoParse {
         val r = a.getJSONObject(0)
         val name = r.optString("name").ifBlank { return null }
         return Place(name, r.getDouble("latitude"), r.getDouble("longitude"))
+    }
+}
+
+/** MET Norway's locationforecast (compact), as https://api.met.no gives it. */
+object MetNorwayParse {
+    /** Yr's symbol names, as WMO codes so the rest of the app is the same for every source. */
+    fun code(symbol: String?): Int {
+        val s = symbol ?: return 3
+        return when {
+            s.contains("thunder") -> 95
+            s.contains("snow") || s.contains("sleet") -> 71
+            s.contains("heavyrain") -> 65
+            s.contains("rain") -> if (s.startsWith("light")) 61 else 63
+            s.startsWith("fog") -> 45
+            s.startsWith("clearsky") -> 0
+            s.startsWith("fair") -> 1
+            s.startsWith("partlycloudy") -> 2
+            else -> 3
+        }
+    }
+
+    /**
+     * Now, and each day's high and low in the phone's time zone ([offsetHours] from UTC for each instant).
+     * [now] is when it was read; the forecast step closest to it is "now".
+     */
+    fun read(json: String, now: Long, offsetHours: (Long) -> Double): Pair<Weather, List<DayForecast>> {
+        val series = JSONObject(json).getJSONObject("properties").getJSONArray("timeseries")
+        if (series.length() == 0) throw IllegalArgumentException("no forecast")
+        data class Step(val at: Long, val temp: Double, val symbol: String?)
+        val steps = (0 until series.length()).map { i ->
+            val e = series.getJSONObject(i)
+            val at = java.time.Instant.parse(e.getString("time")).toEpochMilli()
+            val data = e.getJSONObject("data")
+            val t = data.getJSONObject("instant").getJSONObject("details").getDouble("air_temperature")
+            val sym = data.optJSONObject("next_1_hours")?.optJSONObject("summary")?.optString("symbol_code")
+                ?: data.optJSONObject("next_6_hours")?.optJSONObject("summary")?.optString("symbol_code")
+            Step(at, t, sym?.ifBlank { null })
+        }
+        val cur = steps.minByOrNull { kotlin.math.abs(it.at - now) }!!
+        if (cur.temp.isNaN() || cur.temp < -90 || cur.temp > 70) throw IllegalArgumentException("temperature out of range")
+        fun day(at: Long) = java.time.LocalDate.ofEpochDay(Math.floorDiv(at + (offsetHours(at) * 3_600_000).toLong(), 86_400_000L))
+        fun hour(at: Long) = ((at + (offsetHours(at) * 3_600_000).toLong()) / 3_600_000L % 24).toInt()
+        val week = steps.groupBy { day(it.at) }.toSortedMap().entries.mapNotNull { (d, list) ->
+            // A day only counts with readings from morning to evening, so a half day doesn't give a wrong high or low.
+            val hours = list.map { hour(it.at) }
+            if (hours.min() > 9 || hours.max() < 15) return@mapNotNull null
+            val midday = list.minByOrNull { kotlin.math.abs(hour(it.at) - 13) }?.symbol
+            DayForecast(d.toString(), code(midday), list.maxOf { it.temp }.roundToInt(), list.minOf { it.temp }.roundToInt())
+        }.take(7)
+        val today = week.firstOrNull { it.date == day(now).toString() }
+        return Weather(
+            temp = cur.temp.roundToInt(),
+            code = code(cur.symbol),
+            night = cur.symbol?.endsWith("_night") == true,
+            high = today?.high,
+            low = today?.low,
+            fetchedAt = now,
+        ) to week
     }
 }

@@ -32,7 +32,7 @@
     <string name="add_by_hand">اضغط مطولاً على الشاشة الرئيسية، ثم اختر «الأدوات» أو «&#x2066;Widgets&#x2069;»، ثم «التقويم الهجري».</string>
     <string name="location_denied">لم تُمنح صلاحية الموقع، فسيُعرض طقس المدينة المختارة.</string>
     <string name="notify_denied">لم تُمنح صلاحية الإشعارات، فلن يظهر التاريخ على شاشة القفل.</string>
-    <string name="credits">مصادر البيانات: التاريخ الهجري من &#x2066;AlAdhan&#x2069; حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من &#x2066;Open-Meteo (CC BY 4.0)&#x2069;. لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
+    <string name="credits">مصادر البيانات: التاريخ الهجري من &#x2066;AlAdhan&#x2069; حسب إعلان المجلس الأعلى للقضاء في السعودية، وتقويم أم القرى من مكتبة أندرويد، والطقس من &#x2066;Open-Meteo&#x2069; أو الأرصاد النرويجية &#x2066;MET Norway&#x2069; حسب اختيارك (&#x2066;CC BY 4.0&#x2069;). لا يجمع التطبيق أي بيانات عنك، ولا يحتاج حساباً.</string>
     <string name="source_announced">حسب إعلان رؤية الهلال</string>
     <string name="source_counted">محسوب من آخر إعلان (بدون إنترنت)</string>
     <string name="source_ummalqura">حسب تقويم أم القرى (بدون إنترنت)</string>
@@ -90,6 +90,16 @@
     <string name="moon_lit">إضاءة القمر</string>
     <string name="big_text">خط كبير في الأداة</string>
     <string name="big_text_hint">يكبّر التاريخ والطقس لسهولة القراءة. يحتاج الويدجت مساحة أكبر قليلاً.</string>
+    <string name="compare_button">قارن مصادر الطقس</string>
+    <string name="compare_title">مصادر الطقس</string>
+    <string name="compare_place">الحرارة الآن في %1$s</string>
+    <string name="compare_no_place">لم يُحدَّد المكان بعد. حدّث الطقس مرة ثم ارجع هنا.</string>
+    <string name="compare_hint">قارنها بتطبيق الطقس الذي تثق به في نفس اللحظة، ثم المس الأقرب ليستخدمه الأداة.</string>
+    <string name="compare_loading">جارٍ القراءة…</string>
+    <string name="compare_failed">تعذّرت القراءة الآن</string>
+    <string name="weather_source">المصدر: %1$s</string>
+    <string name="palette_label">الألوان</string>
+    <string name="style_label">الشكل</string>
     <string name="app_version">الإصدار %1$s</string>
     <string name="moon_opens_adjust">لمسه يفتح تصحيح التاريخ الهجري</string>
 </resources>

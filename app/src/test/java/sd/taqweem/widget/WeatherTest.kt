@@ -82,4 +82,40 @@ class WeatherTest {
         assertEquals(Look.WIDE, Sizing.lookFor(320f, 300f, big = true))
         assertEquals(Look.LARGE, Sizing.lookFor(320f, 314f, big = true))
     }
+
+    @Test fun readsMetNorway() {
+        // 2026-12-27 in Khartoum (UTC+2): hourly from 16:00 UTC, then six-hourly.
+        val steps = (0 until 40).map { i ->
+            val at = java.time.Instant.parse("2026-12-27T16:00:00Z").plusSeconds(if (i < 24) i * 3600L else (24 + (i - 24) * 6) * 3600L)
+            val temp = 25.0 + 8 * kotlin.math.sin((at.epochSecond / 3600.0 - 9) / 24 * 2 * Math.PI)
+            val sym = if (i == 0) "clearsky_night" else "fair_day"
+            """{"time":"$at","data":{"instant":{"details":{"air_temperature":$temp}},"next_1_hours":{"summary":{"symbol_code":"$sym"}}}}"""
+        }
+        val json = """{"properties":{"timeseries":[${steps.joinToString(",")}]}}"""
+        val now = java.time.Instant.parse("2026-12-27T16:10:00Z").toEpochMilli()
+        val (wx, week) = MetNorwayParse.read(json, now) { 2.0 }
+        assertEquals(0, wx.code)
+        assertTrue(wx.night)
+        assertEquals(kotlin.math.round(25.0 + 8 * kotlin.math.sin((java.time.Instant.parse("2026-12-27T16:00:00Z").epochSecond / 3600.0 - 9) / 24 * 2 * Math.PI)).toInt(), wx.temp)
+        // Today has only its evening left, so it isn't a full day; tomorrow is.
+        assertTrue(week.none { it.date == "2026-12-27" })
+        assertEquals("2026-12-28", week.first().date)
+        assertTrue(week.first().high > week.first().low)
+    }
+
+    @Test fun metSymbols() {
+        assertEquals(0, MetNorwayParse.code("clearsky_day"))
+        assertEquals(1, MetNorwayParse.code("fair_night"))
+        assertEquals(2, MetNorwayParse.code("partlycloudy_day"))
+        assertEquals(3, MetNorwayParse.code("cloudy"))
+        assertEquals(45, MetNorwayParse.code("fog"))
+        assertEquals(61, MetNorwayParse.code("lightrainshowers_day"))
+        assertEquals(63, MetNorwayParse.code("rain"))
+        assertEquals(65, MetNorwayParse.code("heavyrain"))
+        assertEquals(71, MetNorwayParse.code("lightsnow"))
+        assertEquals(95, MetNorwayParse.code("rainandthunder"))
+        assertEquals(3, MetNorwayParse.code(null))
+        assertEquals(Provider.AUTO, Provider.of("nonsense"))
+        assertEquals(Provider.MET, Provider.of("met_norway"))
+    }
 }

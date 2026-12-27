@@ -7,8 +7,8 @@ import java.net.URL
 object Net {
     private const val MAX_BYTES = 256 * 1024
 
-    /** A small HTTPS GET with short timeouts. Throws on anything but 200. */
-    fun get(url: String): String {
+    /** A small HTTPS GET with short timeouts. Throws on anything but 200 or more than [maxBytes]. */
+    fun get(url: String, maxBytes: Int = MAX_BYTES, userAgent: String = "HijriWidget/${BuildConfig.VERSION_NAME} (Android)"): String {
         require(url.startsWith("https://")) { "https only" }
         val c = URL(url).openConnection() as HttpURLConnection
         try {
@@ -16,11 +16,11 @@ object Net {
             c.readTimeout = 10_000
             c.instanceFollowRedirects = false
             c.setRequestProperty("Accept", "application/json")
-            c.setRequestProperty("User-Agent", "HijriWidget/${BuildConfig.VERSION_NAME} (Android)")
+            c.setRequestProperty("User-Agent", userAgent)
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
             c.inputStream.use { input ->
-                val bytes = input.readNBytesCompat(MAX_BYTES + 1)
-                if (bytes.size > MAX_BYTES) throw IOException("response too large")
+                val bytes = input.readNBytesCompat(maxBytes + 1)
+                if (bytes.size > maxBytes) throw IOException("response too large")
                 return String(bytes, Charsets.UTF_8)
             }
         } finally {

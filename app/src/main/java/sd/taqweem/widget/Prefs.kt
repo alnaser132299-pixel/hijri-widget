@@ -87,6 +87,11 @@ class Prefs(context: Context) {
             e.apply()
         }
 
+    /** The weather source the person picked after comparing them. */
+    var provider: Provider
+        get() = Provider.of(p.getString("wx_provider", null))
+        set(v) = p.edit().putString("wx_provider", v.id).apply()
+
     /** The place name shown under the weather. */
     var weatherPlace: String
         get() = p.getString("wx_place", "") ?: ""
@@ -142,6 +147,11 @@ class Prefs(context: Context) {
     var showClock: Boolean
         get() = p.getBoolean("show_clock", true)
         set(v) = p.edit().putBoolean("show_clock", v).apply()
+
+    /** The colour theme of the app and the widget. */
+    var palette: Palette
+        get() = Palette.of(p.getString("palette", null))
+        set(v) = p.edit().putString("palette", v.name).apply()
 
     /** Larger dates and weather on the widget, for easier reading. */
     var bigText: Boolean

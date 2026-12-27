@@ -32,7 +32,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
             val place = weatherPlace(c, prefs, now)
             if (place != null) {
                 prefs.lastPlace = place
-                val (wx, week) = OpenMeteo.current(place.lat, place.lon, now)
+                val (wx, week) = weatherSource(prefs.provider).current(place.lat, place.lon, now)
                 prefs.weather = wx
                 prefs.forecast = week
                 prefs.weatherPlace = place.name
@@ -45,7 +45,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
         Reminders.whiteDays(c)
         WidgetRenderer.updateAll(c)
         prefs.lastRun = System.currentTimeMillis() // tells an open settings screen the update is over
-        // A failed read waits for the next hourly run; retrying sooner only drains the battery.
+        // A failed read waits for the next run in half an hour; retrying sooner only drains the battery.
         return Result.success()
     }
 

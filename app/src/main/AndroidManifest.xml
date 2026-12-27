@@ -49,6 +49,11 @@
             android:exported="false"
             android:label="@string/forecast_title" />
 
+        <activity
+            android:name=".CompareActivity"
+            android:exported="false"
+            android:label="@string/compare_title" />
+
         <!-- Exported because the system sends widget updates; it handles nothing else. -->
         <receiver
             android:name=".HijriWidgetProvider"

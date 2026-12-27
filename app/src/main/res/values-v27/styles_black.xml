@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Black stays dark in the day too, so the navigation bar keeps light buttons. -->
+    <style name="AppTheme.Black.Bars" parent="AppTheme.Black">
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

@@ -13,6 +13,7 @@ import java.time.ZoneId
 /** The week ahead, opened from the weather on the widget. */
 class ForecastActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Prefs(this).palette.style) // the colour theme the person picked
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_forecast)
         val prefs = Prefs(this)

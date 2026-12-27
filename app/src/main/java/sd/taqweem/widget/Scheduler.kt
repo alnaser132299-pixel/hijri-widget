@@ -17,13 +17,16 @@ import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 object Scheduler {
-    private const val HOURLY = "hourly"
+    private const val HOURLY = "hourly" // the old hourly run, stopped once
+    private const val EVERY_HALF_HOUR = "half_hourly"
     private const val NOW = "now"
     private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     fun start(c: Context) {
-        val req = PeriodicWorkRequestBuilder<UpdateWorker>(1, TimeUnit.HOURS).setConstraints(online).build()
-        WorkManager.getInstance(c).enqueueUniquePeriodicWork(HOURLY, ExistingPeriodicWorkPolicy.KEEP, req)
+        WorkManager.getInstance(c).cancelUniqueWork(HOURLY)
+        // Every half hour, so the temperature shown is never far behind.
+        val req = PeriodicWorkRequestBuilder<UpdateWorker>(30, TimeUnit.MINUTES).setConstraints(online).build()
+        WorkManager.getInstance(c).enqueueUniquePeriodicWork(EVERY_HALF_HOUR, ExistingPeriodicWorkPolicy.UPDATE, req)
         midnight(c)
     }
 
@@ -36,6 +39,7 @@ object Scheduler {
 
     fun stop(c: Context) {
         WorkManager.getInstance(c).cancelUniqueWork(HOURLY)
+        WorkManager.getInstance(c).cancelUniqueWork(EVERY_HALF_HOUR)
         c.getSystemService(AlarmManager::class.java)?.cancel(midnightIntent(c))
         prayerAlarm(c, null)
     }

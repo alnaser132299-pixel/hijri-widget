@@ -13,14 +13,14 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:text="@string/forecast_title"
-            android:textColor="@color/ink"
+            android:textColor="?attr/pInk"
             android:textSize="24sp" />
         <TextView
             android:id="@+id/forecast_place"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:textColor="@color/soft"
+            android:textColor="?attr/pSoft"
             android:textSize="15sp" />
         <TextView
             android:id="@+id/forecast_empty"
