@@ -92,7 +92,7 @@ object WidgetRenderer {
                 v.setColorStateList(R.id.btn_refresh, "setBackgroundTintList", if (wallpaper) R.color.dyn_key else palette.key)
                 v.setColorStateList(R.id.btn_refresh, "setImageTintList", if (wallpaper) R.color.dyn_ink else palette.ink)
                 v.setColorStateList(R.id.prayer_icon, "setImageTintList", if (wallpaper) R.color.dyn_accent else palette.accent)
-                v.setColorStateList(R.id.rule, "setImageTintList", if (wallpaper) R.color.dyn_soft else palette.line)
+                v.setColorStateList(R.id.rule, "setImageTintList", if (wallpaper) R.color.dyn_key else palette.line)
             }
         } else {
             // Android 11 and older: text colours set here are read once, in the phone's mode at this moment,
