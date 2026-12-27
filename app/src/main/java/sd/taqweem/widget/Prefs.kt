@@ -92,6 +92,13 @@ class Prefs(context: Context) {
         get() = p.getString("forecast_from", "") ?: ""
         set(v) = p.edit().putString("forecast_from", v).apply()
 
+    /** The day and local hour MET's readings for that day reached back to, across that day's reads. */
+    var todayFrom: Pair<String, Int>?
+        get() = (p.getString("today_from", "") ?: "").split(',').let { e ->
+            e.getOrNull(1)?.toIntOrNull()?.let { e[0] to it }
+        }
+        set(v) = p.edit().putString("today_from", v?.let { "${it.first},${it.second}" } ?: "").apply()
+
     /** The weather source the person picked after comparing them. */
     var provider: Provider
         get() = Provider.of(p.getString("wx_provider", null))

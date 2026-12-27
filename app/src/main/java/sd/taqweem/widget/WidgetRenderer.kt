@@ -76,7 +76,7 @@ object WidgetRenderer {
         v.setInt(R.id.bg, "setImageAlpha", (opacity.coerceIn(0, 100) * 255 + 50) / 100)
         val wallpaper = theme == Theme.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         v.setViewVisibility(R.id.ornament, if (theme == Theme.PATTERN) View.VISIBLE else View.GONE)
-        val big = look == Look.LARGE
+        val large = look == Look.LARGE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
             v.setImageViewResource(
@@ -88,7 +88,7 @@ object WidgetRenderer {
                 },
             )
             for ((id, color) in if (wallpaper) TEXTS else plainColours(look, palette)) v.setColorStateList(id, "setTextColor", color)
-            if (big) {
+            if (large) {
                 v.setColorStateList(R.id.btn_refresh, "setBackgroundTintList", if (wallpaper) R.color.dyn_key else palette.key)
                 v.setColorStateList(R.id.btn_refresh, "setImageTintList", if (wallpaper) R.color.dyn_ink else palette.ink)
                 v.setColorStateList(R.id.prayer_icon, "setImageTintList", if (wallpaper) R.color.dyn_accent else palette.accent)
@@ -101,7 +101,7 @@ object WidgetRenderer {
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
             v.setImageViewResource(R.id.bg, if (theme == Theme.GLASS) palette.fixedGlass(night) else palette.fixedBg(night))
             for ((id, color) in plainColours(look, palette)) v.setTextColor(id, c.getColor(color))
-            if (big) {
+            if (large) {
                 v.setInt(R.id.btn_refresh, "setBackgroundResource", palette.fixedKey(night))
                 v.setInt(R.id.btn_refresh, "setColorFilter", c.getColor(palette.ink))
                 v.setInt(R.id.prayer_icon, "setColorFilter", c.getColor(palette.accent))

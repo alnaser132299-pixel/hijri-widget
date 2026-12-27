@@ -93,13 +93,17 @@ class WeatherTest {
         }
         val json = """{"properties":{"timeseries":[${steps.joinToString(",")}]}}"""
         val now = java.time.Instant.parse("2026-12-27T16:10:00Z").toEpochMilli()
-        val (wx, week) = MetNorwayParse.read(json, now) { 2.0 }
+        val r = MetNorwayParse.read(json, now) { 2.0 }
+        val wx = r.weather
+        val week = r.week
         assertEquals(0, wx.code)
         assertTrue(wx.night)
         assertEquals(kotlin.math.round(25.0 + 8 * kotlin.math.sin((java.time.Instant.parse("2026-12-27T16:00:00Z").epochSecond / 3600.0 - 9) / 24 * 2 * Math.PI)).toInt(), wx.temp)
-        // Today is kept though only its evening is left; tomorrow is a full day.
+        // Today is kept though only its evening is left, but its high and low aren't shown: they'd be too narrow.
         assertEquals("2026-12-27", week.first().date)
-        assertEquals(week.first().high, wx.high)
+        assertEquals(18, r.todayFrom)
+        assertNull(wx.high)
+        assertNull(wx.low)
         assertEquals("2026-12-28", week[1].date)
         assertTrue(week[1].high > week[1].low)
     }
@@ -139,22 +143,32 @@ class WeatherTest {
         }
         val json = """{"properties":{"timeseries":[${steps.joinToString(",")}]}}"""
         val now = java.time.Instant.parse("2026-12-27T08:05:00Z").toEpochMilli()
-        val (wx, week) = MetNorwayParse.read(json, now) { 2.0 }
-        assertEquals("2026-12-27", week.first().date)
-        assertEquals(31, wx.high)
-        assertEquals(20, wx.low)
+        val r = MetNorwayParse.read(json, now) { 2.0 }
+        val wx = r.weather
+        assertEquals("2026-12-27", r.week.first().date)
+        assertEquals(10, r.todayFrom)
+        assertNull(wx.high) // from 10:00 only: not yet a whole day
+        val merged = MetNorwayParse.mergeToday(r, listOf(DayForecast("2026-12-27", 1, 29, 18)), 0, "2026-12-27")
+        assertEquals(31, merged.weather.high)
+        assertEquals(18, merged.weather.low)
         assertTrue(!wx.night)
     }
 
     @Test fun metMergesEarlierRead() {
-        val wx = Weather(25, 1, false, 28, 22, 0L)
         val week = listOf(DayForecast("2026-12-27", 1, 28, 22), DayForecast("2026-12-28", 1, 33, 19))
+        val r = MetNorwayParse.MetRead(Weather(25, 1, false, null, null, 0L), week, 14)
         val earlier = listOf(DayForecast("2026-12-27", 1, 34, 18), DayForecast("2026-12-28", 1, 40, 10))
-        val (w, k) = MetNorwayParse.mergeToday(wx, week, earlier, "2026-12-27")
-        assertEquals(34, w.high)
-        assertEquals(18, w.low)
-        assertEquals(DayForecast("2026-12-27", 1, 34, 18), k[0])
-        assertEquals(week[1], k[1])
-        assertEquals(wx to week, MetNorwayParse.mergeToday(wx, week, emptyList(), "2026-12-27"))
+        val m = MetNorwayParse.mergeToday(r, earlier, 7, "2026-12-27")
+        assertEquals(34, m.weather.high)
+        assertEquals(18, m.weather.low)
+        assertEquals(7, m.todayFrom)
+        assertEquals(DayForecast("2026-12-27", 1, 34, 18), m.week[0])
+        assertEquals(week[1], m.week[1])
+        // An earlier read that also started late: still not a whole day.
+        assertNull(MetNorwayParse.mergeToday(r, earlier, 12, "2026-12-27").weather.high)
+        // Nothing earlier: today's partial range stays hidden.
+        val none = MetNorwayParse.mergeToday(r, emptyList(), 0, "2026-12-27")
+        assertNull(none.weather.high)
+        assertEquals(14, none.todayFrom)
     }
 }

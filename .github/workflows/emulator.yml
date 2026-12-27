@@ -4,6 +4,10 @@ name: Emulator check (no release)
 # Actions -> Emulator check -> Run workflow.
 on:
   workflow_dispatch:
+    inputs:
+      api_level:
+        description: Android version to test on (30 checks the Android 11 path)
+        default: "33"
 
 permissions:
   contents: read
@@ -20,15 +24,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check the weather sources answer (for the review; doesn't stop the run)
-        continue-on-error: true
-        run: |
-          for m in best_match ecmwf_ifs025 gfs_seamless icon_seamless; do
-            code=$(curl -s -o /tmp/wx.json -w '%{http_code}' "https://api.open-meteo.com/v1/forecast?latitude=15.64&longitude=32.48&current=temperature_2m&timezone=auto&models=$m")
-            echo "$m $code $(head -c 300 /tmp/wx.json)"
-          done
-          code=$(curl -s -o /tmp/met.json -w '%{http_code}' -A "HijriWidget/check github.com/alnaser132299-pixel/hijri-widget" "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=15.64&lon=32.48")
-          echo "met $code $(head -c 300 /tmp/met.json)"
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -46,7 +41,7 @@ jobs:
       - name: Widget layouts, Umm al-Qura and startup time on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: ${{ inputs.api_level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6

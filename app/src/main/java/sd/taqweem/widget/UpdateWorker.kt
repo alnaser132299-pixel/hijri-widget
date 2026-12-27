@@ -32,13 +32,23 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
             val place = weatherPlace(c, prefs, now)
             if (place != null) {
                 prefs.lastPlace = place
-                var (wx, week) = weatherSource(prefs.provider).current(place.lat, place.lon, now)
                 // Which source and place the stored forecast came from, so only a matching one is merged.
                 val from = String.format(java.util.Locale.US, "%s@%.2f,%.2f", prefs.provider.name, place.lat, place.lon)
-                if (prefs.provider == Provider.MET && prefs.forecastFrom == from) {
-                    val merged = MetNorwayParse.mergeToday(wx, week, prefs.forecast, date.toString())
-                    wx = merged.first
-                    week = merged.second
+                val wx: Weather
+                val week: List<DayForecast>
+                if (prefs.provider == Provider.MET) {
+                    var r = MetNorway.read(place.lat, place.lon, now)
+                    val earlierOk = prefs.forecastFrom == from && now - (prefs.weather?.fetchedAt ?: 0L) < DAY_MS
+                    // A stored entry for today from an earlier day's read was a whole forecast day, from midnight.
+                    val earlierFrom = prefs.todayFrom.let { if (it?.first == date.toString()) it.second else 0 }
+                    if (earlierOk) r = MetNorwayParse.mergeToday(r, prefs.forecast, earlierFrom, date.toString())
+                    prefs.todayFrom = r.todayFrom?.let { date.toString() to it }
+                    wx = r.weather
+                    week = r.week
+                } else {
+                    val r = weatherSource(prefs.provider).current(place.lat, place.lon, now)
+                    wx = r.first
+                    week = r.second
                 }
                 prefs.weather = wx
                 prefs.forecast = week
@@ -60,6 +70,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
     companion object {
         const val FORCE = "force"
         private const val ASK_AGAIN_MS = 4 * 60 * 60 * 1000L
+        private const val DAY_MS = 24 * 60 * 60 * 1000L
     }
 
     private fun weatherPlace(c: Context, prefs: Prefs, now: Long): Place? {

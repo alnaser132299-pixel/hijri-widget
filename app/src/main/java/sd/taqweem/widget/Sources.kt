@@ -37,7 +37,10 @@ class OpenMeteo(private val model: Provider = Provider.AUTO) : WeatherSource {
 object MetNorway : WeatherSource {
     override val creditName = "MET Norway"
 
-    override fun current(lat: Double, lon: Double, now: Long): Pair<Weather, List<DayForecast>> {
+    override fun current(lat: Double, lon: Double, now: Long): Pair<Weather, List<DayForecast>> =
+        read(lat, lon, now).let { it.weather to it.week }
+
+    fun read(lat: Double, lon: Double, now: Long): MetNorwayParse.MetRead {
         val url = String.format(Locale.US, "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=%.2f&lon=%.2f", lat, lon)
         val zone = java.time.ZoneId.systemDefault()
         // MET Norway asks every app to name itself and a way to reach its maker: the app's public page.

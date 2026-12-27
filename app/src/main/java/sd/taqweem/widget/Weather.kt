@@ -129,7 +129,13 @@ object MetNorwayParse {
      * Now, and each day's high and low in the phone's time zone ([offsetHours] from UTC for each instant).
      * [now] is when it was read; the forecast step closest to it is "now".
      */
-    fun read(json: String, now: Long, offsetHours: (Long) -> Double): Pair<Weather, List<DayForecast>> {
+    /** What one MET read gives: now, the days, and the local hour today's readings start at (null if none). */
+    data class MetRead(val weather: Weather, val week: List<DayForecast>, val todayFrom: Int?)
+
+    /** Today's high and low only count once readings reach back to the morning; before that they'd be too narrow. */
+    const val FULL_DAY_FROM = 9
+
+    fun read(json: String, now: Long, offsetHours: (Long) -> Double): MetRead {
         val series = JSONObject(json).getJSONObject("properties").getJSONArray("timeseries")
         if (series.length() == 0) throw IllegalArgumentException("no forecast")
         data class Step(val at: Long, val temp: Double, val symbol: String?)
@@ -156,24 +162,37 @@ object MetNorwayParse {
             DayForecast(d.toString(), code(midday), list.maxOf { it.temp }.roundToInt(), list.minOf { it.temp }.roundToInt())
         }.take(7)
         val today = week.firstOrNull { it.date == day(now).toString() }
-        return Weather(
-            temp = cur.temp.roundToInt(),
-            code = code(cur.symbol),
-            night = cur.symbol?.endsWith("_night") == true,
-            high = today?.high,
-            low = today?.low,
-            fetchedAt = now,
-        ) to week
+        val todayFrom = steps.filter { day(it.at) == day(now) }.minOfOrNull { hour(it.at) }
+        val full = todayFrom != null && todayFrom <= FULL_DAY_FROM
+        return MetRead(
+            Weather(
+                temp = cur.temp.roundToInt(),
+                code = code(cur.symbol),
+                night = cur.symbol?.endsWith("_night") == true,
+                high = if (full) today?.high else null,
+                low = if (full) today?.low else null,
+                fetchedAt = now,
+            ),
+            week,
+            todayFrom,
+        )
     }
 
     /**
-     * Today's high and low widened by an earlier read of the same day at the same place and source, since
-     * MET's series only covers the hours still ahead. Other days are left as they are.
+     * Today's high and low widened by an earlier read of the same day ([earlier], whose today readings started
+     * at [earlierFrom]), since MET's series only covers the hours still ahead. They're shown only once the
+     * readings together reach back to the morning. Other days are left as they are.
      */
-    fun mergeToday(wx: Weather, week: List<DayForecast>, earlier: List<DayForecast>, today: String): Pair<Weather, List<DayForecast>> {
-        val now = week.firstOrNull { it.date == today } ?: return wx to week
-        val old = earlier.firstOrNull { it.date == today } ?: return wx to week
-        val merged = now.copy(high = maxOf(now.high, old.high), low = minOf(now.low, old.low))
-        return wx.copy(high = merged.high, low = merged.low) to week.map { if (it.date == today) merged else it }
+    fun mergeToday(r: MetRead, earlier: List<DayForecast>, earlierFrom: Int?, today: String): MetRead {
+        val now = r.week.firstOrNull { it.date == today }
+        val old = earlier.firstOrNull { it.date == today }
+        val merged = if (now != null && old != null) now.copy(high = maxOf(now.high, old.high), low = minOf(now.low, old.low)) else now
+        val from = listOfNotNull(r.todayFrom, if (old != null) earlierFrom else null).minOrNull()
+        val full = merged != null && from != null && from <= FULL_DAY_FROM
+        return MetRead(
+            r.weather.copy(high = if (full) merged!!.high else null, low = if (full) merged!!.low else null),
+            if (merged == null) r.week else r.week.map { if (it.date == today) merged else it },
+            from,
+        )
     }
 }
