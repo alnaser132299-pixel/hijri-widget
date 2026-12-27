@@ -87,6 +87,11 @@ class Prefs(context: Context) {
             e.apply()
         }
 
+    /** The source and place the stored forecast came from. */
+    var forecastFrom: String
+        get() = p.getString("forecast_from", "") ?: ""
+        set(v) = p.edit().putString("forecast_from", v).apply()
+
     /** The weather source the person picked after comparing them. */
     var provider: Provider
         get() = Provider.of(p.getString("wx_provider", null))

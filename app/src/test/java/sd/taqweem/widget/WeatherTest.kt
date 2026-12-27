@@ -97,10 +97,11 @@ class WeatherTest {
         assertEquals(0, wx.code)
         assertTrue(wx.night)
         assertEquals(kotlin.math.round(25.0 + 8 * kotlin.math.sin((java.time.Instant.parse("2026-12-27T16:00:00Z").epochSecond / 3600.0 - 9) / 24 * 2 * Math.PI)).toInt(), wx.temp)
-        // Today has only its evening left, so it isn't a full day; tomorrow is.
-        assertTrue(week.none { it.date == "2026-12-27" })
-        assertEquals("2026-12-28", week.first().date)
-        assertTrue(week.first().high > week.first().low)
+        // Today is kept though only its evening is left; tomorrow is a full day.
+        assertEquals("2026-12-27", week.first().date)
+        assertEquals(week.first().high, wx.high)
+        assertEquals("2026-12-28", week[1].date)
+        assertTrue(week[1].high > week[1].low)
     }
 
     @Test fun metSymbols() {
@@ -128,5 +129,32 @@ class WeatherTest {
         assertEquals("قبل ساعتين", Ago.words(130 * 60_000L))
         assertEquals("قبل 3 أيام", Ago.words(3 * 86_400_000L))
         assertEquals("الآن", Ago.words(-5000))
+    }
+
+    @Test fun metMorningKeepsToday() {
+        // 10:00 in Khartoum: the series starts at 08:00 UTC; today still shows a high and low.
+        val steps = (0 until 30).map { i ->
+            val at = java.time.Instant.parse("2026-12-27T08:00:00Z").plusSeconds(i * 3600L)
+            """{"time":"$at","data":{"instant":{"details":{"air_temperature":${20 + i % 12}}},"next_1_hours":{"summary":{"symbol_code":"fair_day"}}}}"""
+        }
+        val json = """{"properties":{"timeseries":[${steps.joinToString(",")}]}}"""
+        val now = java.time.Instant.parse("2026-12-27T08:05:00Z").toEpochMilli()
+        val (wx, week) = MetNorwayParse.read(json, now) { 2.0 }
+        assertEquals("2026-12-27", week.first().date)
+        assertEquals(31, wx.high)
+        assertEquals(20, wx.low)
+        assertTrue(!wx.night)
+    }
+
+    @Test fun metMergesEarlierRead() {
+        val wx = Weather(25, 1, false, 28, 22, 0L)
+        val week = listOf(DayForecast("2026-12-27", 1, 28, 22), DayForecast("2026-12-28", 1, 33, 19))
+        val earlier = listOf(DayForecast("2026-12-27", 1, 34, 18), DayForecast("2026-12-28", 1, 40, 10))
+        val (w, k) = MetNorwayParse.mergeToday(wx, week, earlier, "2026-12-27")
+        assertEquals(34, w.high)
+        assertEquals(18, w.low)
+        assertEquals(DayForecast("2026-12-27", 1, 34, 18), k[0])
+        assertEquals(week[1], k[1])
+        assertEquals(wx to week, MetNorwayParse.mergeToday(wx, week, emptyList(), "2026-12-27"))
     }
 }

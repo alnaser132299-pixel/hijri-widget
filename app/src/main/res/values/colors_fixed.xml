@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fixed day and night copies, for Android 11 and older: there the widget's text colours are read once,
+         so the background is picked for the same mode to stay readable until the next update. -->
+    <color name="fx_emerald_ground_d">#F4EFE4</color>
+    <color name="fx_emerald_ground_n">#0E2E2D</color>
+    <color name="fx_emerald_glass_d">#C2F4EFE4</color>
+    <color name="fx_emerald_glass_n">#C70E2E2D</color>
+    <color name="fx_emerald_glass_top_d">#E0FBF8F1</color>
+    <color name="fx_emerald_glass_top_n">#D9235250</color>
+    <color name="fx_emerald_key_d">#E6DCC6</color>
+    <color name="fx_emerald_key_n">#1E4A47</color>
+    <color name="fx_navy_ground_d">#EEF1F6</color>
+    <color name="fx_navy_ground_n">#0F1B2E</color>
+    <color name="fx_navy_glass_d">#C2EEF1F6</color>
+    <color name="fx_navy_glass_n">#C70F1B2E</color>
+    <color name="fx_navy_glass_top_d">#E0F7F9FC</color>
+    <color name="fx_navy_glass_top_n">#D9233554</color>
+    <color name="fx_navy_key_d">#DCE2EC</color>
+    <color name="fx_navy_key_n">#1F3050</color>
+    <color name="fx_sand_ground_d">#F3E7D3</color>
+    <color name="fx_sand_ground_n">#2A1E14</color>
+    <color name="fx_sand_glass_d">#C2F3E7D3</color>
+    <color name="fx_sand_glass_n">#C72A1E14</color>
+    <color name="fx_sand_glass_top_d">#E0FAF2E6</color>
+    <color name="fx_sand_glass_top_n">#D9443323</color>
+    <color name="fx_sand_key_d">#E6D3B5</color>
+    <color name="fx_sand_key_n">#45321F</color>
+    <color name="fx_black_ground_d">#000000</color>
+    <color name="fx_black_ground_n">#000000</color>
+    <color name="fx_black_glass_d">#CC000000</color>
+    <color name="fx_black_glass_n">#CC000000</color>
+    <color name="fx_black_glass_top_d">#E0201E1B</color>
+    <color name="fx_black_glass_top_n">#E0201E1B</color>
+    <color name="fx_black_key_d">#262320</color>
+    <color name="fx_black_key_n">#262320</color>
+    <color name="fx_maroon_ground_d">#F5EBE8</color>
+    <color name="fx_maroon_ground_n">#3B0F17</color>
+    <color name="fx_maroon_glass_d">#C2F5EBE8</color>
+    <color name="fx_maroon_glass_n">#C73B0F17</color>
+    <color name="fx_maroon_glass_top_d">#E0FBF5F3</color>
+    <color name="fx_maroon_glass_top_n">#D9591B26</color>
+    <color name="fx_maroon_key_d">#EBD6D3</color>
+    <color name="fx_maroon_key_n">#5A1C27</color>
+    <color name="fx_edge_d">#80FFFFFF</color>
+    <color name="fx_edge_n">#4DFFFFFF</color>
+</resources>

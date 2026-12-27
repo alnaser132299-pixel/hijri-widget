@@ -128,6 +128,7 @@
             android:orientation="horizontal"
             android:visibility="gone">
             <ImageView
+                android:id="@+id/prayer_icon"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_marginEnd="6dp"
@@ -189,6 +190,7 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
         <ImageView
+            android:id="@+id/rule"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginBottom="8dp"

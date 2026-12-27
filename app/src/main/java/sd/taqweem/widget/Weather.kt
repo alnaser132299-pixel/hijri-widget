@@ -148,8 +148,10 @@ object MetNorwayParse {
         fun hour(at: Long) = ((at + (offsetHours(at) * 3_600_000).toLong()) / 3_600_000L % 24).toInt()
         val week = steps.groupBy { day(it.at) }.toSortedMap().entries.mapNotNull { (d, list) ->
             // A day only counts with readings from morning to evening, so a half day doesn't give a wrong high or low.
+            // Today is kept even when only its rest is left (the series starts at the current hour);
+            // [mergeToday] adds what an earlier read of the same day saw.
             val hours = list.map { hour(it.at) }
-            if (hours.min() > 9 || hours.max() < 15) return@mapNotNull null
+            if (d != day(now) && (hours.min() > 9 || hours.max() < 15)) return@mapNotNull null
             val midday = list.minByOrNull { kotlin.math.abs(hour(it.at) - 13) }?.symbol
             DayForecast(d.toString(), code(midday), list.maxOf { it.temp }.roundToInt(), list.minOf { it.temp }.roundToInt())
         }.take(7)
@@ -162,5 +164,16 @@ object MetNorwayParse {
             low = today?.low,
             fetchedAt = now,
         ) to week
+    }
+
+    /**
+     * Today's high and low widened by an earlier read of the same day at the same place and source, since
+     * MET's series only covers the hours still ahead. Other days are left as they are.
+     */
+    fun mergeToday(wx: Weather, week: List<DayForecast>, earlier: List<DayForecast>, today: String): Pair<Weather, List<DayForecast>> {
+        val now = week.firstOrNull { it.date == today } ?: return wx to week
+        val old = earlier.firstOrNull { it.date == today } ?: return wx to week
+        val merged = now.copy(high = maxOf(now.high, old.high), low = minOf(now.low, old.low))
+        return wx.copy(high = merged.high, low = merged.low) to week.map { if (it.date == today) merged else it }
     }
 }

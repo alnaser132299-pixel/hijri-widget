@@ -7,7 +7,7 @@
     <color name="accent">#8A5D0B</color>
     <color name="moon_lit">#F4F0E4</color>
     <!-- In the day the moon sits in a small disc of night sky, so its pale light still shows. -->
-    <color name="moon_shadow">#2C3B3A</color>
+    <color name="moon_shadow">#2E3236</color>
     <color name="key">#E6DCC6</color>
     <color name="key_ink">#16201F</color>
     <color name="card">#FFFFFF</color>
@@ -62,4 +62,5 @@
     <color name="maroon_line">#E3CDCA</color>
     <color name="maroon_glass">#C2F5EBE8</color>
     <color name="maroon_glass_top">#E0FBF5F3</color>
+    <color name="dyn_key">#E6DCC6</color>
 </resources>

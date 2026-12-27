@@ -75,23 +75,38 @@ object WidgetRenderer {
         // The background is an image, so the person's see-through level applies to every look.
         v.setInt(R.id.bg, "setImageAlpha", (opacity.coerceIn(0, 100) * 255 + 50) / 100)
         val wallpaper = theme == Theme.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        v.setImageViewResource(
-            R.id.bg,
-            when {
-                theme == Theme.GLASS -> palette.glass
-                wallpaper -> R.drawable.widget_bg_dynamic
-                else -> palette.bg
-            },
-        )
         v.setViewVisibility(R.id.ornament, if (theme == Theme.PATTERN) View.VISIBLE else View.GONE)
+        val big = look == Look.LARGE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Colour resources resolved by the launcher, so they follow the wallpaper and dark mode by themselves.
+            v.setImageViewResource(
+                R.id.bg,
+                when {
+                    theme == Theme.GLASS -> palette.glass
+                    wallpaper -> R.drawable.widget_bg_dynamic
+                    else -> palette.bg
+                },
+            )
             for ((id, color) in if (wallpaper) TEXTS else plainColours(look, palette)) v.setColorStateList(id, "setTextColor", color)
-            v.setColorStateList(R.id.btn_refresh, "setBackgroundTintList", if (wallpaper) R.color.dyn_ground else palette.key)
-            v.setColorStateList(R.id.btn_refresh, "setImageTintList", if (wallpaper) R.color.dyn_ink else palette.ink)
+            if (big) {
+                v.setColorStateList(R.id.btn_refresh, "setBackgroundTintList", if (wallpaper) R.color.dyn_key else palette.key)
+                v.setColorStateList(R.id.btn_refresh, "setImageTintList", if (wallpaper) R.color.dyn_ink else palette.ink)
+                v.setColorStateList(R.id.prayer_icon, "setImageTintList", if (wallpaper) R.color.dyn_accent else palette.accent)
+                v.setColorStateList(R.id.rule, "setImageTintList", if (wallpaper) R.color.dyn_soft else palette.line)
+            }
         } else {
-            // Older Android: the colours are read now, in the phone's current light or dark mode.
+            // Android 11 and older: text colours set here are read once, in the phone's mode at this moment,
+            // so the background and button are picked for that same mode too and always match the text.
+            val night = (c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            v.setImageViewResource(R.id.bg, if (theme == Theme.GLASS) palette.fixedGlass(night) else palette.fixedBg(night))
             for ((id, color) in plainColours(look, palette)) v.setTextColor(id, c.getColor(color))
+            if (big) {
+                v.setInt(R.id.btn_refresh, "setBackgroundResource", palette.fixedKey(night))
+                v.setInt(R.id.btn_refresh, "setColorFilter", c.getColor(palette.ink))
+                v.setInt(R.id.prayer_icon, "setColorFilter", c.getColor(palette.accent))
+                v.setInt(R.id.rule, "setColorFilter", c.getColor(palette.line))
+            }
         }
     }
 

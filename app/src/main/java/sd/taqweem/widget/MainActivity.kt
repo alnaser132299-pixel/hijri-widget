@@ -156,7 +156,7 @@ class MainActivity : Activity() {
         fun dot(color: Int) = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
             setColor(color)
-            setStroke((1 * d).toInt(), 0x33888888)
+            setStroke((1.5f * d).toInt().coerceAtLeast(2), 0x80888888.toInt())
             setSize(size, size)
         }
         val bg = (getDrawable(p.bg) as? android.graphics.drawable.GradientDrawable)?.color?.defaultColor ?: 0
@@ -275,8 +275,11 @@ class MainActivity : Activity() {
         super.onResume()
         prefs.listen(saved)
         freshPlace()
-        // Opening the app reads the weather again if it's more than ten minutes old.
-        if (System.currentTimeMillis() - (prefs.weather?.fetchedAt ?: 0L) > 10 * 60_000L) Scheduler.refreshNow(this)
+        // Opening the app reads the weather again if it's more than ten minutes old, unless a read just ran
+        // or there's no place to read it for.
+        val now = System.currentTimeMillis()
+        val placeKnown = prefs.useLocation || !prefs.cityMissing
+        if (placeKnown && now - (prefs.weather?.fetchedAt ?: 0L) > 10 * 60_000L && now - prefs.lastRun > 10 * 60_000L) Scheduler.refreshNow(this)
         // The person may have just allowed exact alarms in the system settings.
         WidgetRenderer.updateAll(this)
         show()

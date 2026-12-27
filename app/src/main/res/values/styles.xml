@@ -57,7 +57,8 @@
         <item name="pKeyInk">@color/sand_ink</item>
     </style>
 
-    <style name="AppTheme.Black" parent="AppTheme">
+    <!-- Dark in day mode too, so it starts from the dark system theme (buttons, menus). -->
+    <style name="AppTheme.Black" parent="android:Theme.Material.NoActionBar">
         <item name="pInk">@color/black_ink</item>
         <item name="pSoft">@color/black_soft</item>
         <item name="pAccent">@color/black_accent</item>

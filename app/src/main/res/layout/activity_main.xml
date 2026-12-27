@@ -385,7 +385,7 @@
                 android:layout_marginBottom="4dp"
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY"
-                android:src="@drawable/divider" />
+                android:src="@drawable/app_divider" />
             <Switch
                 android:id="@+id/occasions_on"
                 android:layout_width="match_parent"
@@ -415,7 +415,7 @@
                 android:layout_marginBottom="4dp"
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY"
-                android:src="@drawable/divider" />
+                android:src="@drawable/app_divider" />
             <Switch
                 android:id="@+id/smart_taps"
                 android:layout_width="match_parent"

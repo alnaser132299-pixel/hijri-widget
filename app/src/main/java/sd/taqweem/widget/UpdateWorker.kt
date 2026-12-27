@@ -32,9 +32,17 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
             val place = weatherPlace(c, prefs, now)
             if (place != null) {
                 prefs.lastPlace = place
-                val (wx, week) = weatherSource(prefs.provider).current(place.lat, place.lon, now)
+                var (wx, week) = weatherSource(prefs.provider).current(place.lat, place.lon, now)
+                // Which source and place the stored forecast came from, so only a matching one is merged.
+                val from = String.format(java.util.Locale.US, "%s@%.2f,%.2f", prefs.provider.name, place.lat, place.lon)
+                if (prefs.provider == Provider.MET && prefs.forecastFrom == from) {
+                    val merged = MetNorwayParse.mergeToday(wx, week, prefs.forecast, date.toString())
+                    wx = merged.first
+                    week = merged.second
+                }
                 prefs.weather = wx
                 prefs.forecast = week
+                prefs.forecastFrom = from
                 prefs.weatherPlace = place.name
                 prefs.lastError = ""
             }

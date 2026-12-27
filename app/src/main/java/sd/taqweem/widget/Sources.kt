@@ -49,7 +49,7 @@ object MetNorway : WeatherSource {
 
     override fun findCity(query: String): Place? = OpenMeteo.findCity(query)
 
-    private const val MET_BYTES = 1024 * 1024
+    private const val MET_BYTES = 256 * 1024
 
 }
 
