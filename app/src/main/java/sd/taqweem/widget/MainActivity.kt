@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.format.DateUtils
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
@@ -361,7 +360,7 @@ class MainActivity : Activity() {
             visibility = if (last != null) View.VISIBLE else View.GONE
             if (last != null) text = getString(
                 R.string.weather_updated,
-                DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+                Ago.words(System.currentTimeMillis() - last),
             ) + "\n" + getString(R.string.weather_source, prefs.provider.words)
         }
         // After the screen is drawn, so opening the app isn't slowed down by it.

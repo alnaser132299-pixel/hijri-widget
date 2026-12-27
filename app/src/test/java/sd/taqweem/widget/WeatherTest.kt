@@ -118,4 +118,15 @@ class WeatherTest {
         assertEquals(Provider.AUTO, Provider.of("nonsense"))
         assertEquals(Provider.MET, Provider.of("met_norway"))
     }
+
+    @Test fun agoInArabic() {
+        assertEquals("الآن", Ago.words(20_000))
+        assertEquals("قبل دقيقة", Ago.words(60_000))
+        assertEquals("قبل دقيقتين", Ago.words(2 * 60_000L))
+        assertEquals("قبل 5 دقائق", Ago.words(5 * 60_000L))
+        assertEquals("قبل 25 دقيقة", Ago.words(25 * 60_000L))
+        assertEquals("قبل ساعتين", Ago.words(130 * 60_000L))
+        assertEquals("قبل 3 أيام", Ago.words(3 * 86_400_000L))
+        assertEquals("الآن", Ago.words(-5000))
+    }
 }
