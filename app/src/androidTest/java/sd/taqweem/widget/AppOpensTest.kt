@@ -56,6 +56,32 @@ class AppOpensTest {
         }
     }
 
+    /** The weather sources screen, read live for Omdurman's centre (a public place), for the review. */
+    @Test fun compareScreenPicture() {
+        val c = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = Prefs(c)
+        val before = prefs.lastPlace
+        val beforeName = prefs.weatherPlace
+        prefs.lastPlace = Place("أم درمان", 15.64, 32.48)
+        prefs.weatherPlace = "أم درمان"
+        val out = File(c.getExternalFilesDir(null), "widget-pictures").apply { mkdirs() }
+        try {
+            ActivityScenario.launch(CompareActivity::class.java).use { s ->
+                Thread.sleep(15_000) // six sources over the network
+                s.onActivity { a ->
+                    val v = a.window.decorView
+                    val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+                    v.draw(Canvas(bmp))
+                    File(out, "compare-screen.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 90, it) }
+                    assertTrue(a.findViewById<android.widget.LinearLayout>(R.id.compare_list).childCount == Provider.values().size)
+                }
+            }
+        } finally {
+            prefs.lastPlace = before
+            prefs.weatherPlace = beforeName
+        }
+    }
+
     /** The launcher icon as the phone draws it, for the review. */
     @Test fun iconPicture() {
         val c = InstrumentationRegistry.getInstrumentation().targetContext

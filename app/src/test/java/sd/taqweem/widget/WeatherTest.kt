@@ -171,4 +171,49 @@ class WeatherTest {
         assertNull(none.weather.high)
         assertEquals(14, none.todayFrom)
     }
+
+    private fun metar(icao: String, lat: Double, lon: Double, temp: Any?, obsTime: Long, wx: String? = null, clouds: String = "[]") =
+        """{"icaoId":"$icao","name":"$icao test","lat":$lat,"lon":$lon,"temp":$temp,"obsTime":$obsTime,"wxString":${wx?.let { "\"$it\"" } ?: "null"},"clouds":$clouds}"""
+
+    @Test fun nearestStation() {
+        val now = 1_766_896_000_000L // seconds below are now/1000 minus a little
+        val t = now / 1000
+        val json = "[" + listOf(
+            metar("HSSK", 15.59, 32.55, 19, t - 1800, clouds = """[{"cover":"FEW","base":3000}]"""),
+            metar("HSSK", 15.59, 32.55, 18, t - 5400),
+            metar("HSFA", 15.80, 32.80, 17, t - 600), // farther
+            metar("HSXX", 15.62, 32.47, null, t - 600), // no temperature
+            metar("HSOL", 15.64, 32.49, 25, t - 4 * 3600), // too old
+        ).joinToString(",") + "]"
+        val o = StationParse.nearest(json, 15.64, 32.48, now)!!
+        assertEquals("HSSK", o.icao)
+        assertEquals(19.0, o.temp, 0.0)
+        assertEquals(1, o.code)
+        assertEquals((t - 1800) * 1000, o.at)
+        assertTrue(o.km in 5.0..12.0)
+        // Nothing near, or an empty answer: no station.
+        assertNull(StationParse.nearest("[" + metar("FAR", 17.0, 34.0, 20, t) + "]", 15.64, 32.48, now))
+        assertNull(StationParse.nearest("", 15.64, 32.48, now))
+        assertNull(StationParse.nearest("[]", 15.64, 32.48, now))
+    }
+
+    @Test fun stationSkyAndCombine() {
+        assertEquals(95, StationParse.code("TSRA", emptyList(), true))
+        assertEquals(61, StationParse.code("-RA", emptyList(), true))
+        assertEquals(63, StationParse.code("RA", emptyList(), true))
+        assertEquals(45, StationParse.code("FG", emptyList(), true))
+        assertEquals(3, StationParse.code(null, listOf("FEW", "BKN"), true))
+        assertEquals(2, StationParse.code("HZ", listOf("SCT"), true))
+        assertEquals(0, StationParse.code(null, listOf("CAVOK"), true))
+        assertEquals(0, StationParse.code(null, emptyList(), true))
+        assertNull(StationParse.code(null, emptyList(), false))
+        val model = Weather(21, 2, true, 33, 20, 5L)
+        val o = StationParse.Obs("HSSK", "x", 18.6, null, 0L, 9.0)
+        val w = StationParse.combine(model, o)
+        assertEquals(19, w.temp)
+        assertEquals(2, w.code) // the model's sky when the station says nothing
+        assertEquals(19, w.low) // widened to the measured temperature
+        assertEquals(33, w.high)
+        assertTrue(w.night)
+    }
 }

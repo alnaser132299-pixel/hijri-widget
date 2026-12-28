@@ -34,6 +34,13 @@
             android:layout_height="wrap_content"
             android:textColor="?attr/pSoft"
             android:textSize="15sp" />
+        <TextView
+            android:id="@+id/c_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/pSoft"
+            android:textSize="13sp"
+            android:visibility="gone" />
     </LinearLayout>
     <ImageView
         android:id="@+id/c_icon"

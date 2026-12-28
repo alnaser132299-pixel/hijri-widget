@@ -57,7 +57,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
                 prefs.lastError = ""
             }
         }.onFailure {
-            prefs.lastError = c.getString(R.string.weather_failed)
+            prefs.lastError = c.getString(if (it is NoStationException) R.string.weather_no_station else R.string.weather_failed)
         }
 
         Reminders.whiteDays(c)
