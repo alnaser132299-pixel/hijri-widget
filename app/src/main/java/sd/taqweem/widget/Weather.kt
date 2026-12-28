@@ -47,8 +47,7 @@ enum class Provider(val id: String, val words: String) {
     ECMWF("ecmwf_ifs025", "النموذج الأوروبي"),
     GFS("gfs_seamless", "النموذج الأمريكي"),
     ICON("icon_seamless", "النموذج الألماني"),
-    MET("met_norway", "الأرصاد النرويجية (Yr)"),
-    STATION("station", "أقرب محطة أرصاد (قياس فعلي)");
+    MET("met_norway", "الأرصاد النرويجية (Yr)");
 
     companion object {
         fun of(id: String?) = values().firstOrNull { it.id == id } ?: AUTO
@@ -195,77 +194,5 @@ object MetNorwayParse {
             if (merged == null) r.week else r.week.map { if (it.date == today) merged else it },
             from,
         )
-    }
-}
-
-/** No weather station reports close enough to the place, or recently enough. */
-class NoStationException : Exception("no nearby station")
-
-/**
- * Readings measured at airport weather stations (METAR), as the US Aviation Weather Center serves them:
- * https://aviationweather.gov/data/api. The rest of the forecast still comes from a model.
- */
-object StationParse {
-    /** One station's latest reading: [km] from the place, taken at [at] (ms). [code] is a WMO sky code when it says one. */
-    data class Obs(val icao: String, val name: String, val temp: Double, val code: Int?, val at: Long, val km: Double)
-
-    const val MAX_KM = 60.0
-    const val MAX_AGE_MS = 3 * 60 * 60 * 1000L
-
-    /** The newest reading of the nearest station within [MAX_KM] and [MAX_AGE_MS], or null if there's none. */
-    fun nearest(json: String, lat: Double, lon: Double, now: Long): Obs? {
-        if (json.isBlank()) return null
-        val arr = org.json.JSONArray(json)
-        val all = (0 until arr.length()).mapNotNull { i ->
-            val o = arr.getJSONObject(i)
-            if (o.isNull("temp") || o.isNull("obsTime")) return@mapNotNull null
-            val t = o.getDouble("temp")
-            if (t.isNaN() || t < -90 || t > 70) return@mapNotNull null
-            val at = o.getLong("obsTime") * 1000
-            if (now - at > MAX_AGE_MS || at - now > 15 * 60_000L) return@mapNotNull null
-            val km = km(lat, lon, o.getDouble("lat"), o.getDouble("lon"))
-            if (km > MAX_KM) return@mapNotNull null
-            val covers = o.optJSONArray("clouds")?.let { c -> (0 until c.length()).map { c.getJSONObject(it).optString("cover") } } ?: emptyList()
-            Obs(o.optString("icaoId"), o.optString("name"), t, code(o.optString("wxString").takeIf { !o.isNull("wxString") }, covers, o.has("clouds")), at, km)
-        }
-        // Each station's newest reading, then the closest station.
-        return all.groupBy { it.icao }.values.map { l -> l.maxByOrNull { it.at }!! }.minByOrNull { it.km }
-    }
-
-    /** The sky in a METAR as a WMO code, or null when it says nothing about it (the model's sky is used then). */
-    fun code(wx: String?, covers: List<String>, hasClouds: Boolean): Int? {
-        val w = wx ?: ""
-        return when {
-            "TS" in w -> 95
-            "SN" in w || "SG" in w || "PL" in w -> 71
-            "+RA" in w || "+SHRA" in w -> 65
-            "RA" in w || "DZ" in w -> if (w.startsWith("-")) 61 else 63
-            "FG" in w -> 45
-            "OVC" in covers || "OVX" in covers -> 3
-            "BKN" in covers -> 3
-            "SCT" in covers -> 2
-            "FEW" in covers -> 1
-            covers.any { it == "CLR" || it == "CAVOK" || it == "SKC" || it == "NSC" || it == "NCD" } -> 0
-            hasClouds && covers.isEmpty() -> 0
-            else -> null
-        }
-    }
-
-    /** Today's weather from a model, with the measured temperature and sky put in. */
-    fun combine(model: Weather, obs: Obs): Weather {
-        val t = kotlin.math.round(obs.temp).toInt()
-        return model.copy(
-            temp = t,
-            code = obs.code ?: model.code,
-            high = model.high?.let { maxOf(it, t) },
-            low = model.low?.let { minOf(it, t) },
-        )
-    }
-
-    private fun km(a: Double, b: Double, c: Double, d: Double): Double {
-        val r = Math.toRadians(1.0)
-        val x = (d - b) * r * Math.cos((a + c) / 2 * r)
-        val y = (c - a) * r
-        return Math.sqrt(x * x + y * y) * 6371
     }
 }

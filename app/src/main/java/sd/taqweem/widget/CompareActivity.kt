@@ -42,12 +42,7 @@ class CompareActivity : Activity() {
             row.setOnClickListener { pick(p) }
             list.addView(row)
             pool.execute {
-                val now = System.currentTimeMillis()
-                var obs: StationParse.Obs? = null
-                val result = runCatching {
-                    if (p == Provider.STATION) Station.read(place.lat, place.lon, now).also { obs = it.first }.second
-                    else weatherSource(p).current(place.lat, place.lon, now).first
-                }
+                val result = runCatching { weatherSource(p).current(place.lat, place.lon, System.currentTimeMillis()).first }
                 main.post {
                     if (isFinishing || isDestroyed) return@post
                     val temp = row.findViewById<TextView>(R.id.c_temp)
@@ -56,14 +51,7 @@ class CompareActivity : Activity() {
                         temp.text = "${Today.temp(wx.temp)}  ${wx.sky.words}"
                         icon.setImageResource(WidgetRenderer.skyIcon(wx.sky, wx.night))
                         icon.visibility = View.VISIBLE
-                    }.onFailure { temp.setText(if (it is NoStationException) R.string.compare_no_station else R.string.compare_failed) }
-                    // The station's reading: how old, and how far from the place.
-                    obs?.let { o ->
-                        row.findViewById<TextView>(R.id.c_note).apply {
-                            text = getString(R.string.compare_station, Ago.words(now - o.at), Today.num(kotlin.math.round(o.km).toInt()))
-                            visibility = View.VISIBLE
-                        }
-                    }
+                    }.onFailure { temp.setText(R.string.compare_failed) }
                 }
             }
         }

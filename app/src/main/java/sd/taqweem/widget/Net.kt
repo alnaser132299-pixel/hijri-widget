@@ -7,7 +7,7 @@ import java.net.URL
 object Net {
     private const val MAX_BYTES = 256 * 1024
 
-    /** A small HTTPS GET with short timeouts. Throws on anything but 200 (or 203; 204 gives "") or more than [maxBytes]. */
+    /** A small HTTPS GET with short timeouts. Throws on anything but 200 (or 203) or more than [maxBytes]. */
     fun get(url: String, maxBytes: Int = MAX_BYTES, userAgent: String = "HijriWidget/${BuildConfig.VERSION_NAME} (Android)"): String {
         require(url.startsWith("https://")) { "https only" }
         val c = URL(url).openConnection() as HttpURLConnection
@@ -18,8 +18,6 @@ object Net {
             c.setRequestProperty("Accept", "application/json")
             c.setRequestProperty("User-Agent", userAgent)
             // 203 is MET Norway's notice that a product is being retired; the data is still good.
-            // 204 is the weather stations' "nothing found".
-            if (c.responseCode == 204) return ""
             if (c.responseCode != 200 && c.responseCode != 203) throw IOException("HTTP ${c.responseCode}")
             c.inputStream.use { input ->
                 val bytes = input.readNBytesCompat(maxBytes + 1)
